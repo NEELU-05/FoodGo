@@ -2,18 +2,11 @@
 
 ## What This Is
 
-FoodGo is a customer-facing Android mobile food ordering application for the Indian market, built with Kotlin, Jetpack Compose, Firebase, Google Maps Platform, and Razorpay Test Mode. It enables customers to discover nearby restaurants, browse menus seeded from internet food datasets, customize and manage their cart, pay via Cash on Delivery or Razorpay sandbox, and track live order progress end-to-end.
+FoodGo is a zero-cost, multi-restaurant food ordering Android application built for the Indian market using Kotlin and Jetpack Compose on the Firebase Spark Plan. It connects four user roles—Customers, Restaurant Owners, Delivery Partners, and Administrators—within a single role-routed Android app backed by Firebase Authentication, Cloud Firestore, Room Database, and bundled local image assets.
 
 ## Core Value
 
-A customer can reliably discover restaurants, place an order with validated INR pricing, pay via Cash on Delivery or Razorpay Test Mode, and track their order status end-to-end.
-
-## Business Context
-
-- **Customer**: Consumers in India ordering food online via Android smartphones
-- **Revenue model**: Platform commission / delivery fee per completed order (simulated in v1 sandbox)
-- **Success metric**: Order completion rate, payment verification reliability, and end-to-end checkout-to-delivery flow stability
-- **Strategy notes**: v1 focuses exclusively on a polished Customer Android app backed by real Firebase services and automated Cloud Function order lifecycle simulation so the full ordering experience can be demonstrated without separate Restaurant or Delivery apps
+A customer can reliably discover restaurants, manage a validated INR cart, place Cash on Delivery or Demo Payment orders, and watch real-time status progression from Restaurant acceptance through Delivery Partner handoff to completion—all within ₹0 Firebase Spark Plan limits.
 
 ## Requirements
 
@@ -23,49 +16,53 @@ A customer can reliably discover restaurants, place an order with validated INR 
 
 ### Active
 
-- [ ] Customer authentication with email/password registration, login, logout, password reset, and profile management
-- [ ] Location selection and saved delivery addresses integrated with Google Maps Platform and restaurant delivery availability validation
-- [ ] Internet-seeded restaurant and food catalog in Cloud Firestore (sourced from TheMealDB / Unsplash Indian dishes) with INR (`₹`) pricing, availability flags, and Pure-Veg / dietary metadata
-- [ ] Home discovery (nearby, popular, top-rated, recommended, recently viewed, Order Again) with cuisine, price range, rating, Pure-Veg, and delivery time filters
-- [ ] Search across restaurant names, food items, and cuisines, plus Restaurant Details, Food Menu, and Food Details screens
-- [ ] Cart management with add/remove/quantity controls, single-restaurant cart conflict handling, server-side price/availability revalidation, and itemized INR subtotal, delivery fee, and GST calculation
-- [ ] Checkout and Payment supporting Cash on Delivery (COD) and Razorpay Test Mode Android SDK with Firebase Cloud Function signature verification and payment status tracking
-- [ ] Order lifecycle management with unique order IDs, immutable order-item price/name snapshots, automated Cloud Function order-status progression for end-to-end demos, Order Tracking, Order History, and Order Details
-- [ ] Push notifications via Firebase Cloud Messaging (FCM) for order/payment updates plus in-app Notifications screen with promotional notification preferences
-- [ ] Customer engagement and support screens: Favorites, Ratings & Reviews (restricted to eligible delivered orders), Help & Support, and Settings
+- [ ] Role-based authentication (email/password login, customer public registration, password reset, logout, profile updates, account deletion) with controlled Admin provisioning for Restaurant Owner, Delivery Partner, and Admin roles
+- [ ] Customer location management (manual delivery address entry, saved multiple addresses, preferred address selection, and restaurant service-area validation without GPS/Maps)
+- [ ] Restaurant discovery & search (popular, new, available, recommended restaurants; categories; featured items; filters for cuisine, price range, rating, veg/non-veg, availability; search by restaurant, food, or cuisine)
+- [ ] Customer restaurant details, categorized food menus, food details, and Favorites (saved restaurants)
+- [ ] Single-restaurant Room-backed cart management with add/remove/quantity controls, INR subtotal, delivery fee, applicable taxes, coupon validation/discount, and checkout price/availability revalidation
+- [ ] Checkout and dual payment flow: Cash on Delivery (COD, status `Pending`) and clearly labeled Demo Payment (simulated success `Demo Paid` / failure `Demo Failed` with zero real transactions)
+- [ ] End-to-end order lifecycle with unique IDs, immutable `OrderItems` price/name snapshots, strict state-machine transition validation (`Order Placed → Restaurant Accepted → Preparing → Ready for Pickup → Picked Up → Out for Delivery → Delivered`, plus `Rejected`, `Cancelled`, `Payment Failed`), live Order Tracking, Order History, and Order Details
+- [ ] Restaurant Owner dashboard & operations (profile/service-area management, category management, menu item CRUD with predefined local asset selection, availability toggles, incoming order accept/reject and preparation status updates, order history, settings)
+- [ ] Delivery Partner dashboard & operations (assigned deliveries list, pickup/customer address details, pickup confirmation, delivery completion confirmation, delivery history, profile, settings)
+- [ ] Administrator dashboard & operations (customer/restaurant/delivery account management, restaurant approval/deactivation, secondary-FirebaseAuth or controlled account provisioning, manual delivery partner assignment, platform order monitoring, coupon CRUD, review/complaint moderation, basic platform reports, and one-tap Demo Catalog Seeder)
+- [ ] Should-Have customer & engagement features in v1: Offers & Coupons, Reviews & Ratings (restricted to eligible delivered orders), In-App Notifications + local Android Notification Manager alerts (via Firestore listeners while connected), Help & Support (complaint submission), and Settings
+- [ ] Offline-resilient Room caching (local cart, cached restaurants, recently viewed items, preferences, temporary order data) synchronized with Firestore as source of truth
+- [ ] Firestore Security Rules enforcing strict role-based access control, ownership isolation, immutable role fields, and price/status validation
 
 ### Out of Scope
 
-- Restaurant Management Android app / screens (10 screens in PRD §5.2) — deferred to v2; v1 uses seeded Firestore catalogs and Cloud Function order lifecycle simulation
-- Delivery Partner Android app / screens (8 screens in PRD §5.3) — deferred to v2; delivery assignment and progression simulated via Cloud Functions
-- Administrator management portal / screens (PRD §4.4) — deferred to v2; administration handled via Firebase Console in v1
-- Offers and Coupons system (Screen 17 & PRD Could Have) — deferred to v2 to keep v1 checkout and pricing validation focused
-- Live GPS delivery partner tracking, AI food recommendations, scheduled/group ordering, loyalty points, subscriptions, multi-language support, and voice search (PRD §13) — deferred to v2+
+- Paid Google Cloud / Firebase Blaze integrations (Cloud Functions, Cloud Storage, server-triggered FCM pushes) — excluded to guarantee ₹0 Firebase Spark Plan compliance
+- Google Maps API, live GPS tracking, and background location services — manual address + service-area matching used in v1
+- Real payment gateways (Razorpay, UPI, card storage) — simulated Demo Payment + COD only in v1
+- Automated delivery partner assignment algorithms — manual assignment by Administrator in v1
+- Multi-restaurant split carts, scheduled/group ordering, AI recommendations, loyalty points, multi-language UI, and chatbot — deferred to v2+
 
 ## Context
 
-- **Target market**: India — currency formatted in INR (`₹`), Pure-Veg / non-veg indicators expected by Indian users, UPI/Card via Razorpay Test Mode alongside Cash on Delivery.
-- **Data sourcing**: Because this is a self-contained project without live restaurant partners, restaurant listings and dish catalogs are seeded into Cloud Firestore from internet food sources (TheMealDB API + Unsplash food imagery / curated Indian dishes) via a repeatable seed pipeline.
-- **Order simulation**: Cloud Functions validate cart totals, verify Razorpay test signatures, and run an automated demo order-progression pipeline (`Order Placed → Restaurant Accepted → Food Preparing → Ready for Pickup → Picked Up → Out for Delivery → Delivered`) so tracking and FCM notifications work live on a single device.
-- **Workspace state**: Greenfield repository (`PTA`) starting fresh with no existing Android or backend codebase yet.
+- **Academic context**: Version 1.0 academic project targeting India (`₹` INR currency, Vegetarian / Non-Vegetarian classification, pin codes & landmarks) with strict ₹0 expenditure.
+- **Image strategy**: Food and restaurant images are bundled inside the Android app as compressed, consistently sized local drawable assets referenced by reusable keys—eliminating Firebase Cloud Storage usage.
+- **Role provisioning without Cloud Functions**: The initial Administrator account is provisioned via Firebase Console/seed setup; inside the Admin Dashboard, the Admin creates/approves Restaurant Owner and Delivery Partner accounts (using a secondary `FirebaseApp` Auth instance or controlled approval workflow) without signing out the active Admin session.
+- **Demo readiness**: Includes an Admin-triggered demo data seeder (sample Indian restaurants, menu categories, dishes mapped to local drawable assets, and sample coupons) so academic evaluators can immediately test the full 4-role workflow.
+- **Workspace state**: Greenfield repository (`PTA`) starting fresh with no existing Android project files yet; `.planning/config.json` already configured.
 
 ## Constraints
 
-- **Tech stack (Android)**: Kotlin with Jetpack Compose — mandatory per PRD §10
-- **Tech stack (Backend & Services)**: Firebase (Authentication, Cloud Firestore, Firebase Storage, Firebase Cloud Messaging, Cloud Functions), Google Maps Platform, Razorpay Android SDK (Test Mode) — mandatory per PRD §10 & user scoping
-- **Security**: Role-based Firestore security rules, customers restricted to own orders/carts/addresses, no payment secrets stored in the Android client, server-side price revalidation and Razorpay signature verification in Cloud Functions
-- **Data integrity**: Order items must snapshot food name and price at purchase time so later catalog edits never alter historical orders
-- **Reliability**: Prevent duplicate order submissions, handle payment failures and network interruptions gracefully
+- **Budget**: ₹0 total expenditure — Firebase Spark Plan only; no paid APIs, cloud functions, maps, or payment gateways
+- **Tech Stack**: Kotlin, Jetpack Compose, Android Studio, Firebase Authentication, Cloud Firestore, Room Database, Android Notification Manager, local drawable assets
+- **Security**: Role-based Firestore Security Rules preventing cross-role leaks, client-side role self-escalation, menu tampering by customers, or unassigned delivery access; no payment card details or server secrets in APK
+- **Data Integrity**: `OrderItems` must snapshot food name and price at purchase time; checkout must revalidate item availability and prices before order creation; invalid order status transitions must be blocked; cancelled/rejected orders must remain in history
+- **Quota & Performance**: Minimize Firestore reads via Room caching, pagination, and scoped listeners to stay well within Firebase Spark free tier limits
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Customer-only Android app in v1 (defer Restaurant, Delivery, Admin screens to v2) | Delivers a complete, polished end-to-end customer ordering experience faster without multi-app UI overhead | — Pending |
-| Include all Customer screens except Offers/Coupons (keep Favorites, Notifications, Help & Support, Settings) | Covers 23 of 24 PRD customer screens while keeping checkout free of coupon complexity in v1 | — Pending |
-| Seed Cloud Firestore from internet food datasets (TheMealDB + Unsplash Indian dishes) | Provides realistic dish photos, categories, and INR menus reliably without rate-limit or missing-price issues | — Pending |
-| Razorpay Test Mode SDK + Firebase Cloud Function verification (alongside COD) | Enables authentic Indian UPI/Card checkout UX without requiring live merchant KYC; server-side verification preserves security architecture | — Pending |
-| Cloud Function automated order lifecycle simulation | Allows full real-time Order Tracking and FCM push notifications to be tested and demoed without separate Restaurant/Delivery apps | — Pending |
+| Single Android app with 4 role-routed dashboards | Matches PRD §5 & §1.1; keeps deployment and academic demonstration unified in one APK | — Pending |
+| Include Should-Have features (Coupons, Ratings/Reviews, In-App Notifications) in v1 | Completes all 57 PRD screens across the 4 roles for a comprehensive academic deliverable | — Pending |
+| Secondary FirebaseAuth / Admin-controlled provisioning for non-customer roles | Enforces PRD §4.4/§7.1 controlled role creation on Firebase Spark Plan without Cloud Functions | — Pending |
+| Admin-triggered Demo Catalog Seeder with local drawable assets | Ensures instant evaluation with realistic Indian dishes and ₹0 storage cost | — Pending |
+| Include Firebase project & `google-services.json` setup in Phase 1 | User starting greenfield without pre-configured Firebase files | — Pending |
 
 ## Evolution
 
