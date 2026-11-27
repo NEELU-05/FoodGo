@@ -32,9 +32,16 @@ FoodGo v1.0 delivers a complete, zero-cost Customer food ordering Android app (K
 **Plans:** 4 plans
 
 Plans:
+**Wave 1**
 - [ ] 01-01-PLAN.md — Walking Skeleton: Android Gradle scaffold, Material 3 theme, Room UserPrefs, Hilt, and Firebase Spark wiring
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — Curated 50-restaurant Siliguri Zomato seed JSON (TF-IDF cuisine dishes) and 26 compressed WebP drawables with FoodAssetRegistry
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md — Room FoodGoDatabase catalog schema, offline seed pre-population, idempotent Firestore WriteBatch seeder, and catalog unit tests
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-04-PLAN.md — Pure-Kotlin domain validators (OrderStateMachine, CheckoutCalculator, CouponValidator) with JUnit4 tests and hardened firestore.rules
 
 ### Phase 2: Customer Authentication, Profile & Delivery Addresses
