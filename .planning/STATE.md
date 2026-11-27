@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.0
 current_phase: 01
 current_phase_name: Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog
-status: executing
-stopped_at: Completed 01-03-PLAN.md
-last_updated: "2026-11-27T13:20:06.569Z"
+status: verifying
+stopped_at: Completed 01-04-PLAN.md
+last_updated: "2026-11-27T13:27:16.780Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 01 execution started
-state_head: 7d9eb03d67dd63492430804963f5a1db03e499cc
+state_head: bee7a14fe192a9a03b5c30e54307ff497f3e7f2e
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
 ---
 
 # Project State
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 
 Phase: 01 (Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-27 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P01 | 19 min | 2 tasks | 28 files |
 | Phase 01 P02 | 5 min | 2 tasks | 31 files |
 | Phase 01 P03 | 7 min | 3 tasks | 14 files |
+| Phase 01 P04 | 5 min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,7 @@ Progress: [░░░░░░░░░░] 0%
 - [Phase 01]: Aligned Hilt to 2.58 and Kotlin/KSP2 to 2.3.21/2.3.14 for AGP 8.13.2 + Firebase BoM 35.2.0 compatibility
 - [Phase 01]: Mapped 30 Siliguri cuisines across 25 cat_* WebP drawables plus food_placeholder and filtered condiment/packaging noise in TF-IDF dish extraction
 - [Phase 01]: Placed AppMeta/catalog_seeded in the final <= 450-op WriteBatch so earlier batches pass the !exists() bootstrap rule and enforced a 6-hour Spark TTL in CatalogRepository
+- [Phase 01]: Encapsulated INR CheckoutCalculator constants (Rs.29 delivery waived at >= Rs.499, 5% GST) with BigDecimal HALF_UP and locked all 15 PRD collections + AppMeta/catalog_seeded in firestore.rules
 
 ### Pending Todos
 
@@ -87,6 +89,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-27T13:20:06.528Z
-Stopped at: Completed 01-03-PLAN.md
+Last session: 2026-11-27T13:27:16.738Z
+Stopped at: Completed 01-04-PLAN.md
 Resume file: None

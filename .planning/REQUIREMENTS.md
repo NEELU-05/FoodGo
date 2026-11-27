@@ -60,7 +60,7 @@ Requirements for the v1.0 Customer-only academic release seeded with 50 direct Z
 - [ ] **ENG-01**: Customer can rate restaurants and submit written reviews exclusively for eligible `Delivered` orders and view previous reviews
 - [ ] **ENG-02**: Customer receives In-App Notification records and local Android `NotificationManager` alerts on order/payment updates while connected
 - [ ] **ENG-03**: Customer can report issues on Help & Support and configure application preferences on Settings
-- [ ] **ENG-04**: Cloud Firestore Security Rules enforce customer ownership isolation (`customerId == auth.uid`), read-only catalog/coupons, immutable `role` fields, valid order transitions, and Spark-Plan read discipline
+- [x] **ENG-04**: Cloud Firestore Security Rules enforce customer ownership isolation (`customerId == auth.uid`), read-only catalog/coupons, immutable `role` fields, valid order transitions, and Spark-Plan read discipline
 
 ## v2 Requirements
 
@@ -117,7 +117,7 @@ Deferred beyond the Customer-only v1.0 release.
 | ENG-01 | Phase 5 | Pending |
 | ENG-02 | Phase 5 | Pending |
 | ENG-03 | Phase 5 | Pending |
-| ENG-04 | Phase 1 & Phase 5 | Pending |
+| ENG-04 | Phase 1 & Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 31 total
