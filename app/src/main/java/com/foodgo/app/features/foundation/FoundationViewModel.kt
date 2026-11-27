@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import javax.inject.Named
 
 data class FoundationUiState(
     val activeCity: String = "Siliguri",
@@ -18,8 +19,16 @@ data class FoundationUiState(
     val vegOnlyFilter: Boolean = false,
     val notificationsEnabled: Boolean = true,
     val availablePinCodes: List<String> = SILIGURI_PIN_CODES,
-    val isPersisted: Boolean = false
+    val isPersisted: Boolean = false,
+    val isFirebaseConfigured: Boolean = false
 ) {
+    val firebaseStatusLabel: String
+        get() = if (isFirebaseConfigured) {
+            "Firebase: Ready (Spark)"
+        } else {
+            "Firebase: Pending google-services.json"
+        }
+
     companion object {
         val SILIGURI_PIN_CODES: List<String> = (734001..734015).map { it.toString() }
     }
@@ -27,27 +36,32 @@ data class FoundationUiState(
 
 @HiltViewModel
 class FoundationViewModel @Inject constructor(
-    private val userPrefsDao: UserPrefsDao
+    private val userPrefsDao: UserPrefsDao,
+    @param:Named("firebaseConfigured") private val isFirebaseConfigured: Boolean
 ) : ViewModel() {
 
     val uiState: StateFlow<FoundationUiState> = userPrefsDao.observePrefs()
         .map { prefs ->
             if (prefs == null) {
-                FoundationUiState(isPersisted = false)
+                FoundationUiState(
+                    isPersisted = false,
+                    isFirebaseConfigured = isFirebaseConfigured
+                )
             } else {
                 FoundationUiState(
                     activeCity = prefs.activeCity,
                     activePinCode = prefs.activePinCode,
                     vegOnlyFilter = prefs.vegOnlyFilter,
                     notificationsEnabled = prefs.notificationsEnabled,
-                    isPersisted = true
+                    isPersisted = true,
+                    isFirebaseConfigured = isFirebaseConfigured
                 )
             }
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = FoundationUiState()
+            initialValue = FoundationUiState(isFirebaseConfigured = isFirebaseConfigured)
         )
 
     init {

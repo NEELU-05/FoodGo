@@ -128,6 +128,15 @@ fun FoundationShellScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Text(
+                        text = state.firebaseStatusLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (state.isFirebaseConfigured) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.secondary
+                        }
+                    )
                     Spacer(modifier = Modifier.height(4.dp))
                     AssistChip(
                         onClick = { viewModel.cyclePinCode() },
