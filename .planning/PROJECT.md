@@ -2,11 +2,11 @@
 
 ## What This Is
 
-FoodGo is a zero-cost, multi-restaurant food ordering Android application built for the Indian market using Kotlin and Jetpack Compose on the Firebase Spark Plan. It connects four user roles—Customers, Restaurant Owners, Delivery Partners, and Administrators—within a single role-routed Android app backed by Firebase Authentication, Cloud Firestore, Room Database, and bundled local image assets.
+FoodGo is a zero-cost, customer-facing multi-restaurant food ordering Android application built for the Indian market using Kotlin and Jetpack Compose on the Firebase Spark Plan. It enables customers to discover 50 real Zomato-sourced restaurants with authentic menus and INR prices, manage a Room-backed cart, apply coupons, check out with Cash on Delivery or Demo Payment, and track order progression end-to-end on a single APK.
 
 ## Core Value
 
-A customer can reliably discover restaurants, manage a validated INR cart, place Cash on Delivery or Demo Payment orders, and watch real-time status progression from Restaurant acceptance through Delivery Partner handoff to completion—all within ₹0 Firebase Spark Plan limits.
+A customer can reliably discover restaurants, manage a validated INR cart, place Cash on Delivery or Demo Payment orders, and watch live order progression through delivery, notifications, and post-delivery reviews—all within ₹0 Firebase Spark Plan limits.
 
 ## Requirements
 
@@ -16,53 +16,47 @@ A customer can reliably discover restaurants, manage a validated INR cart, place
 
 ### Active
 
-- [ ] Role-based authentication (email/password login, customer public registration, password reset, logout, profile updates, account deletion) with controlled Admin provisioning for Restaurant Owner, Delivery Partner, and Admin roles
-- [ ] Customer location management (manual delivery address entry, saved multiple addresses, preferred address selection, and restaurant service-area validation without GPS/Maps)
-- [ ] Restaurant discovery & search (popular, new, available, recommended restaurants; categories; featured items; filters for cuisine, price range, rating, veg/non-veg, availability; search by restaurant, food, or cuisine)
-- [ ] Customer restaurant details, categorized food menus, food details, and Favorites (saved restaurants)
-- [ ] Single-restaurant Room-backed cart management with add/remove/quantity controls, INR subtotal, delivery fee, applicable taxes, coupon validation/discount, and checkout price/availability revalidation
-- [ ] Checkout and dual payment flow: Cash on Delivery (COD, status `Pending`) and clearly labeled Demo Payment (simulated success `Demo Paid` / failure `Demo Failed` with zero real transactions)
-- [ ] End-to-end order lifecycle with unique IDs, immutable `OrderItems` price/name snapshots, strict state-machine transition validation (`Order Placed → Restaurant Accepted → Preparing → Ready for Pickup → Picked Up → Out for Delivery → Delivered`, plus `Rejected`, `Cancelled`, `Payment Failed`), live Order Tracking, Order History, and Order Details
-- [ ] Restaurant Owner dashboard & operations (profile/service-area management, category management, menu item CRUD with predefined local asset selection, availability toggles, incoming order accept/reject and preparation status updates, order history, settings)
-- [ ] Delivery Partner dashboard & operations (assigned deliveries list, pickup/customer address details, pickup confirmation, delivery completion confirmation, delivery history, profile, settings)
-- [ ] Administrator dashboard & operations (customer/restaurant/delivery account management, restaurant approval/deactivation, secondary-FirebaseAuth or controlled account provisioning, manual delivery partner assignment, platform order monitoring, coupon CRUD, review/complaint moderation, basic platform reports, and one-tap Demo Catalog Seeder)
-- [ ] Should-Have customer & engagement features in v1: Offers & Coupons, Reviews & Ratings (restricted to eligible delivered orders), In-App Notifications + local Android Notification Manager alerts (via Firestore listeners while connected), Help & Support (complaint submission), and Settings
-- [ ] Offline-resilient Room caching (local cart, cached restaurants, recently viewed items, preferences, temporary order data) synchronized with Firestore as source of truth
-- [ ] Firestore Security Rules enforcing strict role-based access control, ownership isolation, immutable role fields, and price/status validation
+- [ ] Customer-only authentication (email/password login, registration assigning `CUSTOMER` role, password reset, logout with backstack clear, profile management, account deletion)
+- [ ] Curated 50-restaurant catalog sourced directly from `ShaikhBorhanUddin/Zomato-Data-Analysis` (`restaurant.csv` + `menu.csv` + `food.csv`) with real ratings, cuisines, INR dish prices, and `Veg`/`Non-veg` tags, paired with bundled local drawable assets
+- [ ] Location selection & saved delivery addresses (manual entry with landmark and pin code, active address switching, service-area/city matching)
+- [ ] Customer discovery & search (Home Dashboard with popular/top-rated/recommended restaurants and categories, Restaurant Listing with cuisine/price/rating/veg/availability filters, unified Search, Restaurant Details, categorized Food Menu, Food Details, Favorites)
+- [ ] Single-restaurant Room-backed cart with quantity controls, conflict dialog, Offers & Coupons validation, itemized INR subtotal/delivery/GST/discount breakdown, and live Firestore price/availability checkout revalidation
+- [ ] Dual payment options: Cash on Delivery (COD, status `Pending`) and clearly labeled Demo Payment (simulated `Demo Paid` / `Demo Failed` with `demoFlag = true` and zero real money)
+- [ ] End-to-end order lifecycle with unique IDs, immutable `OrderItems` snapshots, `OrderStateMachine` transitions, live Order Tracking, client-side Demo Order Lifecycle Simulator (replacing separate Restaurant/Delivery apps & Cloud Functions on Spark Plan), Order History, and Order Details
+- [ ] Customer engagement: Reviews & Ratings (restricted to eligible `Delivered` orders), In-App Notifications + local Android `NotificationManager` alerts via Firestore listeners, Help & Support, Settings, and Room offline caching
+- [ ] Cloud Firestore Security Rules enforcing customer data isolation, read-only public catalog, immutable `role` fields, and Spark-Plan quota discipline
 
 ### Out of Scope
 
+- Restaurant Owner Android dashboard & 12 screens (PRD §6.2) — excluded per user decision to build Customer-only app in v1
+- Delivery Partner Android dashboard & 9 screens (PRD §6.3) — excluded per user decision to build Customer-only app in v1
+- Administrator Android dashboard & 10 screens (PRD §6.4) — excluded per user decision to build Customer-only app in v1
 - Paid Google Cloud / Firebase Blaze integrations (Cloud Functions, Cloud Storage, server-triggered FCM pushes) — excluded to guarantee ₹0 Firebase Spark Plan compliance
-- Google Maps API, live GPS tracking, and background location services — manual address + service-area matching used in v1
-- Real payment gateways (Razorpay, UPI, card storage) — simulated Demo Payment + COD only in v1
-- Automated delivery partner assignment algorithms — manual assignment by Administrator in v1
-- Multi-restaurant split carts, scheduled/group ordering, AI recommendations, loyalty points, multi-language UI, and chatbot — deferred to v2+
+- Google Maps API, live GPS tracking, and real payment gateways — manual address + Demo Payment used in v1
 
 ## Context
 
-- **Academic context**: Version 1.0 academic project targeting India (`₹` INR currency, Vegetarian / Non-Vegetarian classification, pin codes & landmarks) with strict ₹0 expenditure.
-- **Image strategy**: Food and restaurant images are bundled inside the Android app as compressed, consistently sized local drawable assets referenced by reusable keys—eliminating Firebase Cloud Storage usage.
-- **Role provisioning without Cloud Functions**: The initial Administrator account is provisioned via Firebase Console/seed setup; inside the Admin Dashboard, the Admin creates/approves Restaurant Owner and Delivery Partner accounts (using a secondary `FirebaseApp` Auth instance or controlled approval workflow) without signing out the active Admin session.
-- **Demo readiness**: Includes an Admin-triggered demo data seeder (sample Indian restaurants, menu categories, dishes mapped to local drawable assets, and sample coupons) so academic evaluators can immediately test the full 4-role workflow.
-- **Workspace state**: Greenfield repository (`PTA`) starting fresh with no existing Android project files yet; `.planning/config.json` already configured.
+- **Dataset source**: Direct Zomato dataset (`ShaikhBorhanUddin/Zomato-Data-Analysis`) — selecting **50** top restaurants from the 12,013 restaurants that have complete matching `menu.csv` + `food.csv` rows (real dish names, INR prices, `Veg`/`Non-veg` tags, ratings, addresses).
+- **Image strategy**: Food and restaurant images are bundled inside the Android app as compressed local WebP drawable assets mapped by cuisine/dish category via `FoodAssetRegistry` — zero Firebase Cloud Storage usage.
+- **Demo lifecycle without multi-role apps**: Because v1 is strictly the Customer app on ₹0 Spark Plan (no Cloud Functions, no separate Restaurant/Delivery UIs), a client-side Demo Order Lifecycle Simulator advances placed orders cleanly through `Order Placed → Restaurant Accepted → Preparing → Ready for Pickup → Picked Up → Out for Delivery → Delivered` in Firestore so Order Tracking, local notifications, and Delivered-only reviews work live on one device.
+- **Workspace state**: Greenfield repository (`PTA`) with `.planning/config.json` and `.planning/research/` initialized.
 
 ## Constraints
 
 - **Budget**: ₹0 total expenditure — Firebase Spark Plan only; no paid APIs, cloud functions, maps, or payment gateways
 - **Tech Stack**: Kotlin, Jetpack Compose, Android Studio, Firebase Authentication, Cloud Firestore, Room Database, Android Notification Manager, local drawable assets
-- **Security**: Role-based Firestore Security Rules preventing cross-role leaks, client-side role self-escalation, menu tampering by customers, or unassigned delivery access; no payment card details or server secrets in APK
-- **Data Integrity**: `OrderItems` must snapshot food name and price at purchase time; checkout must revalidate item availability and prices before order creation; invalid order status transitions must be blocked; cancelled/rejected orders must remain in history
-- **Quota & Performance**: Minimize Firestore reads via Room caching, pagination, and scoped listeners to stay well within Firebase Spark free tier limits
+- **Scope**: Strictly the **Customer app** (26 customer screens from PRD §6.1) + **50 direct Zomato restaurants**
+- **Security**: Firestore Security Rules restricting writes to customer-owned records, immutable `role = "CUSTOMER"`, read-only catalog/coupons, no stored card secrets
+- **Data Integrity**: `OrderItems` snapshot food name & price at checkout; checkout revalidates live availability/prices; duplicate submits blocked; `Payment Failed` orders excluded from active progression
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Single Android app with 4 role-routed dashboards | Matches PRD §5 & §1.1; keeps deployment and academic demonstration unified in one APK | — Pending |
-| Include Should-Have features (Coupons, Ratings/Reviews, In-App Notifications) in v1 | Completes all 57 PRD screens across the 4 roles for a comprehensive academic deliverable | — Pending |
-| Secondary FirebaseAuth / Admin-controlled provisioning for non-customer roles | Enforces PRD §4.4/§7.1 controlled role creation on Firebase Spark Plan without Cloud Functions | — Pending |
-| Admin-triggered Demo Catalog Seeder with local drawable assets | Ensures instant evaluation with realistic Indian dishes and ₹0 storage cost | — Pending |
-| Include Firebase project & `google-services.json` setup in Phase 1 | User starting greenfield without pre-configured Firebase files | — Pending |
+| Customer-only Android app in v1 (omit Restaurant, Delivery, Admin UIs) | Explicit user scope narrowing to focus on a complete, polished Customer experience | — Pending |
+| 50 direct Zomato restaurants + exact `menu.csv`/`food.csv` menus | Every selected restaurant has authentic dishes, INR prices, Veg/Non-veg tags, and ratings while staying far under Spark Plan write/read limits | — Pending |
+| Client-side Demo Order Lifecycle Simulator for Tracking & Reviews | Enables full 7-step tracking, notifications, and Delivered-only reviews on Spark Plan without Restaurant/Delivery apps or Cloud Functions | — Pending |
+| Bundled local WebP drawables via `FoodAssetRegistry` | Zero Firebase Cloud Storage cost; works offline with Room cache | — Pending |
 
 ## Evolution
 
@@ -82,4 +76,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-27 after initialization*
+*Last updated: 2026-11-27 after scope update (Customer-only app + 50 direct Zomato restaurants)*

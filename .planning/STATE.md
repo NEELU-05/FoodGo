@@ -1,0 +1,75 @@
+---
+gsd_state_version: '1.0'
+status: planning
+progress:
+  total_phases: 5
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
+---
+
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-11-27)
+
+**Core value:** A customer can reliably discover restaurants, manage a validated INR cart, place Cash on Delivery or Demo Payment orders, and watch live order progression through delivery, notifications, and post-delivery reviews—all within ₹0 Firebase Spark Plan limits.
+**Current focus:** Phase 1 — Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog
+
+## Current Position
+
+Phase: 1 of 5 (Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-11-27 — Initialized Customer-only FoodGo roadmap with 50 Zomato restaurants
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: 0 min
+- Total execution time: 0.0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+**Recent Trend:**
+- Last 5 plans: -
+- Trend: -
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+- Customer-only Android app in v1 (26 PRD screens); Restaurant, Delivery, and Admin UIs deferred to v2.
+- Catalog uses **50 direct Zomato restaurants** from `ShaikhBorhanUddin/Zomato-Data-Analysis` (`restaurant.csv` + `menu.csv` + `food.csv`) with real dishes, INR prices, ratings, and Veg/Non-veg tags.
+- Client-side Demo Order Lifecycle Simulator drives live 7-step tracking, notifications, and Delivered-only reviews on ₹0 Spark Plan without Cloud Functions.
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- Requires Firebase project `google-services.json` configuration in Phase 1 before live Auth/Firestore integration tests run on device.
+
+## Deferred Items
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| *(none)* | | | | |
+
+## Session Continuity
+
+Last session: 2026-11-27 17:30
+Stopped at: Completed requirements, roadmap, and state initialization; awaiting roadmap approval
+Resume file: None
