@@ -9,7 +9,7 @@ Requirements for the v1.0 Customer-only academic release seeded with 50 direct Z
 
 ### Foundation, 50-Restaurant Seed & Local Assets
 
-- [ ] **FOUND-01**: Android project configured with Kotlin, Jetpack Compose Material 3, Hilt, Room, Navigation Compose, and Firebase Spark Plan (`google-services.json` setup & integration)
+- [x] **FOUND-01**: Android project configured with Kotlin, Jetpack Compose Material 3, Hilt, Room, Navigation Compose, and Firebase Spark Plan (`google-services.json` setup & integration)
 - [ ] **FOUND-02**: Curated 50 direct Zomato restaurants with exact `menu.csv` + `food.csv` dishes (real ratings, cuisines, addresses, INR prices, `Veg`/`Non-veg` tags) bundled as a seed asset and idempotently seeded into Cloud Firestore
 - [ ] **FOUND-03**: Compressed local restaurant and dish drawable assets mapped via a reusable `FoodAssetRegistry` by cuisine/category (zero Firebase Cloud Storage dependency)
 - [ ] **FOUND-04**: Room database caches the 50 Zomato restaurants, menus, recently viewed dishes, user preferences, and local cart with offline/reconnect synchronization
@@ -87,7 +87,7 @@ Deferred beyond the Customer-only v1.0 release.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 1 | Pending |
+| FOUND-01 | Phase 1 | Complete |
 | FOUND-02 | Phase 1 | Pending |
 | FOUND-03 | Phase 1 | Pending |
 | FOUND-04 | Phase 1 | Pending |
