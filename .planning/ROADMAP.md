@@ -29,14 +29,14 @@ FoodGo v1.0 delivers a complete, zero-cost Customer food ordering Android app (K
   2. Curated seed JSON extracted from Zomato `restaurant.csv` + `menu.csv` + `food.csv` contains 50 restaurants with complete dishes, INR prices, and `Veg`/`Non-veg` tags, and idempotently seeds Firestore + Room cache without exceeding Spark Plan limits.
   3. `FoodAssetRegistry` resolves every cuisine and dish category to bundled compressed local drawables without network image URLs or Cloud Storage.
   4. Pure-Kotlin domain units (`OrderStateMachine`, `CheckoutCalculator`, `CouponValidator`) compile and pass unit tests.
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 
 Plans:
 **Wave 1**
 - [x] 01-01-PLAN.md — Walking Skeleton: Android Gradle scaffold, Material 3 theme, Room UserPrefs, Hilt, and Firebase Spark wiring
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 01-02-PLAN.md — Curated 50-restaurant Siliguri Zomato seed JSON (TF-IDF cuisine dishes) and 26 compressed WebP drawables with FoodAssetRegistry
+- [x] 01-02-PLAN.md — Curated 50-restaurant Siliguri Zomato seed JSON (TF-IDF cuisine dishes) and 26 compressed WebP drawables with FoodAssetRegistry
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md — Room FoodGoDatabase catalog schema, offline seed pre-population, idempotent Firestore WriteBatch seeder, and catalog unit tests
@@ -103,7 +103,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation, Firebase Setup & 50-Restaurant Zomato Catalog | 1/4 | In Progress | - |
+| 1. Foundation, Firebase Setup & 50-Restaurant Zomato Catalog | 2/4 | In Progress | - |
 | 2. Customer Authentication, Profile & Delivery Addresses | 0/TBD | Not started | - |
 | 3. Restaurant Discovery, Search, Menus & Favorites | 0/TBD | Not started | - |
 | 4. Cart, Coupons, Checkout & Dual Payments | 0/TBD | Not started | - |

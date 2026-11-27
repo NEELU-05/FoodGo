@@ -4,16 +4,16 @@ milestone: v1.0
 current_phase: 01
 current_phase_name: Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-11-27T13:03:07.437Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-11-27T13:10:51.219Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 01 execution started
-state_head: d1c494eca6c88c9dc23f6b0642a1aa8b8e88e43a
+state_head: f5ae5da86e3b2a4c07fc92dcbc8410de2b499d24
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 01 (Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-11-27 — Phase 01 execution started
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 01 P01 | 19 min | 2 tasks | 28 files |
+| Phase 01 P02 | 5 min | 2 tasks | 31 files |
 
 ## Accumulated Context
 
@@ -66,6 +67,7 @@ Progress: [░░░░░░░░░░] 0%
 - Catalog uses **50 direct Zomato restaurants** from `ShaikhBorhanUddin/Zomato-Data-Analysis` (`restaurant.csv` + `menu.csv` + `food.csv`) with real dishes, INR prices, ratings, and Veg/Non-veg tags.
 - Client-side Demo Order Lifecycle Simulator drives live 7-step tracking, notifications, and Delivered-only reviews on ₹0 Spark Plan without Cloud Functions.
 - [Phase 01]: Aligned Hilt to 2.58 and Kotlin/KSP2 to 2.3.21/2.3.14 for AGP 8.13.2 + Firebase BoM 35.2.0 compatibility
+- [Phase 01]: Mapped 30 Siliguri cuisines across 25 cat_* WebP drawables plus food_placeholder and filtered condiment/packaging noise in TF-IDF dish extraction
 
 ### Pending Todos
 
@@ -83,6 +85,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-27T13:03:07.398Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-11-27T13:10:51.181Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
