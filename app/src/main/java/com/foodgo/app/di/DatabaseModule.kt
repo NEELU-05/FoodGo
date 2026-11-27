@@ -3,6 +3,11 @@ package com.foodgo.app.di
 import android.content.Context
 import androidx.room.Room
 import com.foodgo.app.data.local.FoodGoDatabase
+import com.foodgo.app.data.local.dao.CartDao
+import com.foodgo.app.data.local.dao.CouponDao
+import com.foodgo.app.data.local.dao.CustomerLocalDao
+import com.foodgo.app.data.local.dao.FoodItemDao
+import com.foodgo.app.data.local.dao.RestaurantDao
 import com.foodgo.app.data.local.dao.UserPrefsDao
 import dagger.Module
 import dagger.Provides
@@ -22,12 +27,32 @@ object DatabaseModule {
             context,
             FoodGoDatabase::class.java,
             "foodgo.db"
-        ).build()
+        )
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
     }
 
     @Provides
     @Singleton
-    fun provideUserPrefsDao(database: FoodGoDatabase): UserPrefsDao {
-        return database.userPrefsDao()
-    }
+    fun provideUserPrefsDao(database: FoodGoDatabase): UserPrefsDao = database.userPrefsDao()
+
+    @Provides
+    @Singleton
+    fun provideRestaurantDao(database: FoodGoDatabase): RestaurantDao = database.restaurantDao()
+
+    @Provides
+    @Singleton
+    fun provideFoodItemDao(database: FoodGoDatabase): FoodItemDao = database.foodItemDao()
+
+    @Provides
+    @Singleton
+    fun provideCouponDao(database: FoodGoDatabase): CouponDao = database.couponDao()
+
+    @Provides
+    @Singleton
+    fun provideCartDao(database: FoodGoDatabase): CartDao = database.cartDao()
+
+    @Provides
+    @Singleton
+    fun provideCustomerLocalDao(database: FoodGoDatabase): CustomerLocalDao = database.customerLocalDao()
 }
