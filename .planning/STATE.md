@@ -4,16 +4,16 @@ milestone: v1.0
 current_phase: 01
 current_phase_name: Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog
 status: executing
-stopped_at: Completed 01-02-PLAN.md
-last_updated: "2026-11-27T13:10:51.219Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-11-27T13:20:06.569Z"
 last_activity: 2026-11-27
 last_activity_desc: Phase 01 execution started
-state_head: f5ae5da86e3b2a4c07fc92dcbc8410de2b499d24
+state_head: 7d9eb03d67dd63492430804963f5a1db03e499cc
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
+  completed_plans: 3
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-27)
 ## Current Position
 
 Phase: 01 (Foundation, Firebase Spark Setup & 50-Restaurant Zomato Catalog) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-11-27 — Phase 01 execution started
 
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░] 0%
 |------|----------|-------|-------|
 | Phase 01 P01 | 19 min | 2 tasks | 28 files |
 | Phase 01 P02 | 5 min | 2 tasks | 31 files |
+| Phase 01 P03 | 7 min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,7 @@ Progress: [░░░░░░░░░░] 0%
 - Client-side Demo Order Lifecycle Simulator drives live 7-step tracking, notifications, and Delivered-only reviews on ₹0 Spark Plan without Cloud Functions.
 - [Phase 01]: Aligned Hilt to 2.58 and Kotlin/KSP2 to 2.3.21/2.3.14 for AGP 8.13.2 + Firebase BoM 35.2.0 compatibility
 - [Phase 01]: Mapped 30 Siliguri cuisines across 25 cat_* WebP drawables plus food_placeholder and filtered condiment/packaging noise in TF-IDF dish extraction
+- [Phase 01]: Placed AppMeta/catalog_seeded in the final <= 450-op WriteBatch so earlier batches pass the !exists() bootstrap rule and enforced a 6-hour Spark TTL in CatalogRepository
 
 ### Pending Todos
 
@@ -85,6 +87,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-11-27T13:10:51.181Z
-Stopped at: Completed 01-02-PLAN.md
+Last session: 2026-11-27T13:20:06.528Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
