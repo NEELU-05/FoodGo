@@ -452,16 +452,15 @@ object FoodAssetRegistry {
 | A2 | Selecting `compose-bom:2025.12.00` + `compileSdk = 36` (already installed locally) over `STACK.md`'s `2026.11.01` (`compileSdk 37`) is acceptable under `01-CONTEXT.md` agent discretion `[ASSUMED]` | Standard Stack | Zero risk to features; avoids requiring an un-installed API 37 SDK and AGP 9.1.2+ upgrade. |
 | A3 | Standard INR checkout constants (`₹29` delivery fee waived at `>= ₹499`, `5%` GST) `[ASSUMED]` | Architecture Patterns | Purely encapsulated in `CheckoutCalculator`; trivially adjustable in one constant object. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Firebase Project Creation Timing**
+1. **Firebase Project Creation Timing — RESOLVED:**
    - **What we know:** `STATE.md:70` notes `Requires Firebase project google-services.json configuration in Phase 1 before live Auth/Firestore integration tests run on device.`
-   - **What's unclear:** Whether the user already has a Firebase Spark project ready or will drop `google-services.json` after Phase 1 scaffold.
-   - **Recommendation:** Plan Task 1 so `app/build.gradle.kts` cleanly supports `google-services.json` when present (or uses a clearly documented `FIREBASE_SETUP.md` checklist + `checkpoint:human-verify` if live Firebase verification is desired at phase end), while Room + domain tests run unconditionally.
+   - **Resolution:** `app/build.gradle.kts` conditionally applies `com.google.gms.google-services` when `app/google-services.json` is present, `FirebaseModule` provides nullable `FirebaseAuth?` / `FirebaseFirestore?` when unconfigured, and `FIREBASE_SETUP.md` + `app/google-services.json.template` guide the user's Firebase Spark Console wiring so local builds, Room, and domain tests run unconditionally.
 
-2. **Minimum `compileSdk`: `35` vs `36`**
+2. **Minimum `compileSdk`: `35` vs `36` — RESOLVED:**
    - **What we know:** Both `android-35` and `android-36` are installed in `C:\Users\neelo\AppData\Local\Android\Sdk\platforms`, and `AGP 8.13.2` supports both.
-   - **Recommendation:** Use `compileSdk = 36`, `targetSdk = 35`, `minSdk = 24` so `compose-bom:2025.12.00` (and AndroidX `activity-compose:1.11.0` compiled against API 36) builds with zero AAR metadata warnings.
+   - **Resolution:** Use `compileSdk = 36`, `targetSdk = 35`, `minSdk = 24` so `compose-bom:2025.12.00` (and AndroidX `activity-compose:1.11.0` compiled against API 36) builds with zero AAR metadata warnings.
 
 ## Environment Availability
 
