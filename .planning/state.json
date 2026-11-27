@@ -1,0 +1,38 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": "v1.0",
+  "phases": [
+    {
+      "number": "1",
+      "name": "Foundation, Firebase Setup & 50-Restaurant Zomato Catalog",
+      "status": "in_progress"
+    },
+    {
+      "number": "2",
+      "name": "Customer Authentication, Profile & Delivery Addresses",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Restaurant Discovery, Search, Menus & Favorites",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Cart, Coupons, Checkout & Dual Payments",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Order Tracking, History, Reviews, Notifications & Hardening",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step (verify)",
+    "reason": "Phase 1 of 5 · ready to verify"
+  },
+  "updated_at": "2026-11-27T13:27:13.025Z"
+}

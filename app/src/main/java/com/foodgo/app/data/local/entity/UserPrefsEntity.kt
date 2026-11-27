@@ -1,5 +1,6 @@
 package com.foodgo.app.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -10,5 +11,11 @@ data class UserPrefsEntity(
     val activeCity: String = "Siliguri",
     val activePinCode: String = "734001",
     val vegOnlyFilter: Boolean = false,
-    val notificationsEnabled: Boolean = true
+    val notificationsEnabled: Boolean = true,
+    @ColumnInfo(defaultValue = "0")
+    val hasConfirmedLocation: Boolean = false,
+    @ColumnInfo(defaultValue = "NULL")
+    val activeAddressId: String? = null,
+    @ColumnInfo(defaultValue = "'SYSTEM'")
+    val themeMode: String = "SYSTEM"
 )

@@ -24,17 +24,32 @@ interface RestaurantDao {
     @Query("SELECT * FROM restaurants WHERE restaurantId = :id LIMIT 1")
     suspend fun getById(id: String): RestaurantEntity?
 
+    @Query("SELECT * FROM restaurants WHERE restaurantId = :id LIMIT 1")
+    fun observeById(id: String): Flow<RestaurantEntity?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(items: List<RestaurantEntity>)
 }
 
 @Dao
 interface FoodItemDao {
+    @Query("SELECT * FROM food_items ORDER BY name ASC")
+    fun observeAllFoodItems(): Flow<List<FoodItemEntity>>
+
     @Query("SELECT * FROM food_items WHERE restaurantId = :restaurantId ORDER BY name ASC")
     fun observeByRestaurant(restaurantId: String): Flow<List<FoodItemEntity>>
 
+    @Query("SELECT * FROM food_items WHERE foodId = :foodId LIMIT 1")
+    fun observeById(foodId: String): Flow<FoodItemEntity?>
+
+    @Query("SELECT * FROM food_items WHERE foodId = :foodId LIMIT 1")
+    suspend fun getById(foodId: String): FoodItemEntity?
+
     @Query("SELECT * FROM categories WHERE restaurantId = :restaurantId ORDER BY sortOrder ASC, categoryName ASC")
     fun observeCategories(restaurantId: String): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM categories ORDER BY sortOrder ASC, categoryName ASC")
+    fun observeAllCategories(): Flow<List<CategoryEntity>>
 
     @Query("SELECT COUNT(*) FROM food_items")
     suspend fun count(): Int

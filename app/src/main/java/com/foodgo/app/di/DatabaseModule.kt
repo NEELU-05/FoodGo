@@ -7,7 +7,10 @@ import com.foodgo.app.data.local.dao.CartDao
 import com.foodgo.app.data.local.dao.CouponDao
 import com.foodgo.app.data.local.dao.CustomerLocalDao
 import com.foodgo.app.data.local.dao.FoodItemDao
+import com.foodgo.app.data.local.dao.NotificationDao
+import com.foodgo.app.data.local.dao.OrderDao
 import com.foodgo.app.data.local.dao.RestaurantDao
+import com.foodgo.app.data.local.dao.SavedAddressDao
 import com.foodgo.app.data.local.dao.UserPrefsDao
 import dagger.Module
 import dagger.Provides
@@ -27,9 +30,7 @@ object DatabaseModule {
             context,
             FoodGoDatabase::class.java,
             "foodgo.db"
-        )
-            .fallbackToDestructiveMigration(dropAllTables = true)
-            .build()
+        ).build()
     }
 
     @Provides
@@ -55,4 +56,16 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideCustomerLocalDao(database: FoodGoDatabase): CustomerLocalDao = database.customerLocalDao()
+
+    @Provides
+    @Singleton
+    fun provideSavedAddressDao(database: FoodGoDatabase): SavedAddressDao = database.savedAddressDao()
+
+    @Provides
+    @Singleton
+    fun provideOrderDao(database: FoodGoDatabase): OrderDao = database.orderDao()
+
+    @Provides
+    @Singleton
+    fun provideNotificationDao(database: FoodGoDatabase): NotificationDao = database.notificationDao()
 }

@@ -17,4 +17,24 @@ interface UserPrefsDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(prefs: UserPrefsEntity)
+
+    @Query(
+        "UPDATE user_prefs SET activeCity = :city, activePinCode = :pinCode, " +
+            "hasConfirmedLocation = :confirmed, activeAddressId = :activeAddressId WHERE id = 1"
+    )
+    suspend fun updateLocation(
+        city: String,
+        pinCode: String,
+        confirmed: Boolean,
+        activeAddressId: String?
+    )
+
+    @Query("UPDATE user_prefs SET notificationsEnabled = :enabled WHERE id = 1")
+    suspend fun updateNotificationsEnabled(enabled: Boolean)
+
+    @Query("UPDATE user_prefs SET themeMode = :themeMode WHERE id = 1")
+    suspend fun updateThemeMode(themeMode: String)
+
+    @Query("UPDATE user_prefs SET activeAddressId = NULL WHERE id = 1")
+    suspend fun clearActiveAddress()
 }

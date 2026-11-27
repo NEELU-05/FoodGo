@@ -141,13 +141,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Reviews: public read, customer create with 1..5 rating, immutable after submit
+    // Reviews: public read, customer create only for own Delivered order & 1..5 rating, immutable after submit
     match /Reviews/{reviewId} {
       allow read: if true;
       allow create: if isSignedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.rating >= 1
-        && request.resource.data.rating <= 5;
+        && request.resource.data.rating <= 5
+        && request.resource.data.orderId is string
+        && exists(/databases/$(database)/documents/Orders/$(request.resource.data.orderId))
+        && get(/databases/$(database)/documents/Orders/$(request.resource.data.orderId)).data.customerId == request.auth.uid
+        && get(/databases/$(database)/documents/Orders/$(request.resource.data.orderId)).data.status == 'Delivered'
+        && get(/databases/$(database)/documents/Orders/$(request.resource.data.orderId)).data.restaurantId == request.resource.data.restaurantId;
       allow update: if false;
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }

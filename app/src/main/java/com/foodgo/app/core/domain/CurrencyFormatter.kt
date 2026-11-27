@@ -20,4 +20,6 @@ object CurrencyFormatter {
         }
         return if (isNegative) "-₹$formattedNumber" else "₹$formattedNumber"
     }
+
+    fun formatPaise(paise: Long): String = format(paise / 100.0)
 }

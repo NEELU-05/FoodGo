@@ -31,11 +31,27 @@ class CatalogRepository @Inject constructor(
 ) {
     fun observeRestaurants(): Flow<List<RestaurantEntity>> = restaurantDao.observeAll()
 
+    fun observeRestaurantById(restaurantId: String): Flow<RestaurantEntity?> =
+        restaurantDao.observeById(restaurantId)
+
+    suspend fun getRestaurantById(restaurantId: String): RestaurantEntity? =
+        restaurantDao.getById(restaurantId)
+
+    fun observeAllFoodItems(): Flow<List<FoodItemEntity>> = foodItemDao.observeAllFoodItems()
+
+    fun observeAllCategories(): Flow<List<CategoryEntity>> = foodItemDao.observeAllCategories()
+
     fun observeCategories(restaurantId: String): Flow<List<CategoryEntity>> =
         foodItemDao.observeCategories(restaurantId)
 
     fun observeFoodItems(restaurantId: String): Flow<List<FoodItemEntity>> =
         foodItemDao.observeByRestaurant(restaurantId)
+
+    fun observeFoodItemById(foodId: String): Flow<FoodItemEntity?> =
+        foodItemDao.observeById(foodId)
+
+    suspend fun getFoodItemById(foodId: String): FoodItemEntity? =
+        foodItemDao.getById(foodId)
 
     fun observeActiveCoupons(): Flow<List<CouponEntity>> = couponDao.observeActiveCoupons()
 
