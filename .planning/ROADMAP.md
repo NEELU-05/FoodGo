@@ -29,7 +29,13 @@ FoodGo v1.0 delivers a complete, zero-cost Customer food ordering Android app (K
   2. Curated seed JSON extracted from Zomato `restaurant.csv` + `menu.csv` + `food.csv` contains 50 restaurants with complete dishes, INR prices, and `Veg`/`Non-veg` tags, and idempotently seeds Firestore + Room cache without exceeding Spark Plan limits.
   3. `FoodAssetRegistry` resolves every cuisine and dish category to bundled compressed local drawables without network image URLs or Cloud Storage.
   4. Pure-Kotlin domain units (`OrderStateMachine`, `CheckoutCalculator`, `CouponValidator`) compile and pass unit tests.
-**Plans**: TBD
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Walking Skeleton: Android Gradle scaffold, Material 3 theme, Room UserPrefs, Hilt, and Firebase Spark wiring
+- [ ] 01-02-PLAN.md — Curated 50-restaurant Siliguri Zomato seed JSON (TF-IDF cuisine dishes) and 26 compressed WebP drawables with FoodAssetRegistry
+- [ ] 01-03-PLAN.md — Room FoodGoDatabase catalog schema, offline seed pre-population, idempotent Firestore WriteBatch seeder, and catalog unit tests
+- [ ] 01-04-PLAN.md — Pure-Kotlin domain validators (OrderStateMachine, CheckoutCalculator, CouponValidator) with JUnit4 tests and hardened firestore.rules
 
 ### Phase 2: Customer Authentication, Profile & Delivery Addresses
 **Goal**: Deliver complete Customer authentication, persistent session routing, profile & account deletion, and manual delivery address management.
