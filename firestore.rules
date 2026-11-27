@@ -1,0 +1,170 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isNotSeeded() {
+      return !exists(/databases/$(database)/documents/AppMeta/catalog_seeded);
+    }
+
+    // Write-once bootstrap lock for catalog & coupons
+    match /AppMeta/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && docId == 'catalog_seeded' && isNotSeeded();
+      allow update, delete: if false;
+    }
+
+    // Read-only catalog & coupons after initial bootstrap lock
+    match /Restaurants/{restaurantId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isNotSeeded();
+      allow update, delete: if false;
+    }
+
+    match /Categories/{categoryId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isNotSeeded();
+      allow update, delete: if false;
+    }
+
+    match /FoodItems/{foodId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isNotSeeded();
+      allow update, delete: if false;
+    }
+
+    match /Coupons/{couponId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isNotSeeded();
+      allow update, delete: if false;
+    }
+
+    // Customer profile: strict CUSTOMER role on create, immutable role & status on update
+    match /Users/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.role == 'CUSTOMER'
+        && request.resource.data.status == 'ACTIVE';
+      allow update: if isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status']);
+    }
+
+    // Customer-owned addresses, complaints & notifications
+    match /Addresses/{addressId} {
+      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /Complaints/{complaintId} {
+      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /Notifications/{notificationId} {
+      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readStatus']);
+    }
+
+    // Customer-owned carts & cart items
+    match /Carts/{userId} {
+      allow read, create, update, delete: if isOwner(userId);
+
+      match /items/{itemId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+    }
+
+    match /CartItems/{itemId} {
+      allow read, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Customer orders: non-negative total, Payment Failed terminal lock, immutable financial fields
+    match /Orders/{orderId} {
+      allow read: if isSignedIn() && resource.data.customerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.total >= 0
+        && (request.resource.data.status == 'Order Placed' || request.resource.data.status == 'Payment Failed');
+      allow update: if isSignedIn()
+        && resource.data.customerId == request.auth.uid
+        && resource.data.status != 'Payment Failed'
+        && request.resource.data.customerId == resource.data.customerId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'customerId',
+          'subtotal',
+          'deliveryFee',
+          'tax',
+          'discount',
+          'total',
+          'paymentMethod'
+        ]);
+      allow delete: if false;
+    }
+
+    // Immutable order line-item snapshots (separate read/create rules, never request.resource in read)
+    match /OrderItems/{orderItemId} {
+      allow read: if isSignedIn() && resource.data.customerId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Payments: customer-scoped read/create; update only for COD -> COD_COLLECTED on delivery
+    match /Payments/{paymentId} {
+      allow read: if isSignedIn() && resource.data.customerId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.customerId == request.auth.uid
+        && resource.data.method == 'COD'
+        && resource.data.status == 'PENDING'
+        && request.resource.data.status == 'COD_COLLECTED'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // Reviews: public read, customer create with 1..5 rating, immutable after submit
+    match /Reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5;
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Reserved multi-role collections locked in Customer-only v1
+    match /DeliveryPartners/{partnerId} {
+      allow read, write: if false;
+    }
+
+    match /Deliveries/{deliveryId} {
+      allow read: if isSignedIn() && resource.data.customerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
