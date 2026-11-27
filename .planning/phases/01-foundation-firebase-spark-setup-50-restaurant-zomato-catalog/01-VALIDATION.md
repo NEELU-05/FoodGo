@@ -39,10 +39,10 @@ created: "2026-11-27"
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
 | 01-01-01 | 01 | 1 | FOUND-01 | T-01-04 | `local.properties` & real `google-services.json` excluded via `.gitignore`; app compiles with Compose/Hilt/Room/Firebase BoM | build | `.\gradlew.bat assembleDebug` | ❌ W0 | ⬜ pending |
-| 01-02-01 | 02 | 1 | FOUND-02 | T-01-02 | Seed JSON has 50 Siliguri restaurants (45 Open / 5 Closed), 400–500 dishes, valid INR prices & Veg/Non-veg tags | script / unit | `python scripts/verify_seed.py` | ❌ W0 | ⬜ pending |
-| 01-02-02 | 02 | 1 | FOUND-03 | T-01-03 | `FoodAssetRegistry` resolves all cuisines & fallback to valid `@DrawableRes` without reflection or 0/null | unit | `.\gradlew.bat testDebugUnitTest --tests "*FoodAssetRegistryTest"` | ❌ W0 | ⬜ pending |
-| 01-03-01 | 03 | 2 | FOUND-04 | — | Room `FoodGoDatabase` entities & DAOs compile and KSP generates schema cleanly | build / unit | `.\gradlew.bat kspDebugKotlin testDebugUnitTest` | ❌ W0 | ⬜ pending |
-| 01-03-02 | 03 | 2 | ENG-04 | T-01-01 | `OrderStateMachine`, `CheckoutCalculator`, `CouponValidator` enforce legal transitions, INR totals, coupon caps; `firestore.rules` locks privilege escalation & catalog writes | unit / static | `.\gradlew.bat testDebugUnitTest --tests "com.foodgo.app.core.domain.*"` | ❌ W0 | ⬜ pending |
+| 01-02-01 | 02 | 2 | FOUND-02 | T-01-02 | Seed JSON has 50 Siliguri restaurants (45 Open / 5 Closed), 400–500 dishes, valid INR prices & Veg/Non-veg tags | script / unit | `python scripts/verify_seed.py` | ❌ W0 | ⬜ pending |
+| 01-02-02 | 02 | 2 | FOUND-03 | T-01-03 | `FoodAssetRegistry` resolves all cuisines & fallback to valid `@DrawableRes` without reflection or 0/null | unit | `.\gradlew.bat testDebugUnitTest --tests "*FoodAssetRegistryTest"` | ❌ W0 | ⬜ pending |
+| 01-03-01 | 03 | 3 | FOUND-04 | — | Room `FoodGoDatabase` entities & DAOs compile and KSP generates schema cleanly | build / unit | `.\gradlew.bat kspDebugKotlin testDebugUnitTest` | ❌ W0 | ⬜ pending |
+| 01-04-01 | 04 | 4 | ENG-04 | T-01-01 | `OrderStateMachine`, `CheckoutCalculator`, `CouponValidator` enforce legal transitions, INR totals, coupon caps; `firestore.rules` locks privilege escalation & catalog writes | unit / static | `python scripts/verify_rules.py && .\gradlew.bat testDebugUnitTest --tests "com.foodgo.app.core.domain.*"` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
