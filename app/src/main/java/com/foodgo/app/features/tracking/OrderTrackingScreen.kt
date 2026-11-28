@@ -28,10 +28,10 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SoupKitchen
 import androidx.compose.material.icons.filled.Storefront
@@ -143,6 +143,18 @@ fun OrderTrackingScreen(
                     }
                 },
                 actions = {
+                    if (state.status != null && !OrderStateMachine.isTerminal(state.status!!)) {
+                        IconButton(
+                            onClick = viewModel::advanceDemoStepNow,
+                            enabled = !state.isBusy
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Refresh Live Status",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                     TextButton(onClick = { onOpenOrderDetails(orderId) }) {
                         Text("Bill & Details", fontWeight = FontWeight.SemiBold)
                     }
@@ -453,24 +465,6 @@ fun OrderTrackingScreen(
                             }
                         }
                     }
-                }
-            }
-
-            // 5. INTERACTIVE SIMULATION & CONTROLS
-            if (currentStatus != null && !OrderStateMachine.isTerminal(currentStatus)) {
-                Button(
-                    onClick = viewModel::advanceDemoStepNow,
-                    enabled = !state.isBusy,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = SaffronSecondary),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.FastForward, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (state.isBusy) "Advancing Simulator..." else "Fast-Forward Next Demo Step",
-                        fontWeight = FontWeight.Bold
-                    )
                 }
             }
 

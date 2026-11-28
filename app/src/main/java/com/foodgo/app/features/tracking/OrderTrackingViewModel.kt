@@ -159,7 +159,7 @@ class OrderTrackingViewModel @Inject constructor(
             _isBusy.value = true
             _message.value = null
             when (val res = simulator.advanceStepImmediately(id)) {
-                is AppResult.Success -> _message.value = "Updated status to ${res.data.wireValue}."
+                is AppResult.Success -> _message.value = "Live status updated: ${res.data.wireValue}."
                 is AppResult.Error -> _message.value = res.message
                 AppResult.FirebaseNotConfigured -> Unit
             }
