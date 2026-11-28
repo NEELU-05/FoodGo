@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rising Aroma Steam -->
+    <path
+        android:pathData="M46,31 C43,28 43,25 46,22 C49,19 49,16 46,13"
+        android:strokeColor="#FFE082"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,28 C51,25 51,22 54,19 C57,16 57,13 54,10"
+        android:strokeColor="#FFE082"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M62,31 C59,28 59,25 62,22 C65,19 65,16 62,13"
+        android:strokeColor="#FFE082"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+
+    <!-- Cloche Handle Finial -->
+    <path
+        android:pathData="M52,32h4v3h-4z"
+        android:fillColor="#FFA000" />
+    <path
+        android:pathData="M54,28m-4,0a4,4 0 1,0 8,0a4,4 0 1,0 -8,0"
+        android:fillColor="#FFD54F" />
+    <path
+        android:pathData="M52.5,26.5m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Serving Cloche Dome -->
+    <path
+        android:pathData="M31,64 C31,44 41,33 54,33 C67,33 77,44 77,64 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M36,60 C36,46 43,38 53,36"
+        android:strokeColor="#E8ECEF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
+
+    <!-- Crossed Fork and Spoon Emblem inside Dome -->
+    <path
+        android:pathData="M46,58 L62,42"
+        android:strokeColor="#E23744"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M60.5,40.5 L61.8,38.2 M62,41 L63.5,39 M63.2,42.2 L65,40.5"
+        android:strokeColor="#E23744"
+        android:strokeWidth="1"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M62,58 L46,42"
+        android:strokeColor="#E23744"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M43,40.5a2.5,3.2 0 1,0 5,0a2.5,3.2 0 1,0 -5,0"
+        android:fillColor="#E23744" />
+    <path
+        android:pathData="M54,50m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0"
+        android:fillColor="#FFC107" />
+
+    <!-- Upper Rim Platter -->
+    <path
+        android:pathData="M28,64h52c1.2,0 2,0.8 2,2v0c0,1.2 -0.8,2 -2,2h-52c-1.2,0 -2,-0.8 -2,-2v0c0,-1.2 0.8,-2 2,-2z"
+        android:fillColor="#F0F0F0" />
+
+    <!-- Lower Golden Platter Tray -->
+    <path
+        android:pathData="M25,68h58c1.5,0 2.5,0.8 2.5,1.8v0c0,1 -1,1.8 -2.5,1.8h-58c-1.5,0 -2.5,-0.8 -2.5,-1.8v0c0,-1 1,-1.8 2.5,-1.8z"
+        android:fillColor="#FFC107" />
+    <path
+        android:pathData="M28,69.2h52"
+        android:strokeColor="#FFE57F"
+        android:strokeWidth="0.8" />
+
+    <!-- Platter Base Shadow -->
+    <path
+        android:pathData="M32,71.6h44c1,0 1.5,0.6 1.5,1.2v0c0,0.6 -0.5,1.2 -1.5,1.2h-44c-1,0 -1.5,-0.6 -1.5,-1.2v0c0,-0.6 0.5,-1.2 1.5,-1.2z"
+        android:fillColor="#FFA000" />
+</vector>

@@ -6,6 +6,9 @@
   <title>FoodGo — Siliguri Food Ordering App</title>
   <meta name="description" content="Download FoodGo Android APK: zero-cost multi-restaurant food ordering for Siliguri with 50 authentic Zomato restaurants, Room cart, demo checkout, and 7-step live tracking.">
   <meta name="theme-color" content="#FF6D00">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
@@ -77,16 +80,15 @@
       text-decoration: none;
     }
 
-    .logo-icon {
+    .logo-icon, .logo-img {
       width: 44px;
       height: 44px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 8px 20px rgba(255, 109, 0, 0.35);
-      font-size: 24px;
+      object-fit: cover;
     }
 
     .nav-badges {
@@ -451,7 +453,7 @@
   <header>
     <div class="container nav-content">
       <a href="#" class="logo">
-        <div class="logo-icon">🍔</div>
+        <img src="favicon.svg" alt="FoodGo App Icon" class="logo-img">
         FoodGo
       </a>
       <div class="nav-badges">
