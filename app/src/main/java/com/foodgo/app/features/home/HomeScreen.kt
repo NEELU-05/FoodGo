@@ -98,7 +98,7 @@ fun HomeScreen(
                                 maxLines = 1
                             )
                             Text(
-                                text = if (state.isAuthenticated) "Hi, ${state.customerName}" else "Browsing as Guest",
+                                text = "Hi, ${state.customerName}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

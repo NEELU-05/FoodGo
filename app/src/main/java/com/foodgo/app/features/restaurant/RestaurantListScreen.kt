@@ -189,11 +189,7 @@ fun RestaurantListScreen(
                             isFavorite = restaurant.restaurantId in state.favoriteIds,
                             onClick = { onOpenRestaurantDetails(restaurant.restaurantId) },
                             onToggleFavorite = {
-                                if (isAuthenticated) {
-                                    viewModel.toggleFavorite(restaurant.restaurantId)
-                                } else {
-                                    onRequireAuth(ProtectedDestination.FAVORITES)
-                                }
+                                viewModel.toggleFavorite(restaurant.restaurantId)
                             }
                         )
                     }

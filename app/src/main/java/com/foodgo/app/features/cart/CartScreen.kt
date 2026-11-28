@@ -258,13 +258,7 @@ fun CartScreen(
                             .fillMaxWidth()
                             .height(48.dp)
                     ) {
-                        Text(
-                            if (state.isAuthenticated) {
-                                "Proceed to Checkout (${CurrencyFormatter.format(state.breakdown.total)})"
-                            } else {
-                                "Sign In to Checkout"
-                            }
-                        )
+                        Text("Proceed to Checkout (${CurrencyFormatter.format(state.breakdown.total)})")
                     }
                 }
             }

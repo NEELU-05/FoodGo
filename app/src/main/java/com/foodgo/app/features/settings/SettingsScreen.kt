@@ -210,28 +210,11 @@ fun SettingsScreen(
                 }
             }
 
-            if (state.isSignedIn) {
-                OutlinedButton(
-                    onClick = { viewModel.logout(onLoggedOut) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Sign Out")
-                }
-                OutlinedButton(
-                    onClick = onOpenDeleteAccount,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.DeleteOutline, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(4.dp))
-                    Text("Delete Account", color = MaterialTheme.colorScheme.error)
-                }
-            } else {
-                OutlinedButton(
-                    onClick = onSignIn,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Sign In / Create Account")
-                }
+            OutlinedButton(
+                onClick = { viewModel.logout(onLoggedOut) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Reset Local Data & Cart")
             }
             Spacer(modifier = Modifier.height(16.dp))
         }

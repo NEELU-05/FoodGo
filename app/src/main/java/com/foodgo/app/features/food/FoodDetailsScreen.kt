@@ -97,13 +97,7 @@ fun FoodDetailsScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        if (isAuthenticated) {
-                            viewModel.toggleFavorite()
-                        } else {
-                            onRequireAuth(ProtectedDestination.FAVORITES)
-                        }
-                    }) {
+                    IconButton(onClick = viewModel::toggleFavorite) {
                         Icon(
                             imageVector = if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                             contentDescription = "Toggle dish favorite",

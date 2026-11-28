@@ -36,21 +36,26 @@ class AuthRepositoryImpl @Inject constructor(
     private val timeProvider: TimeProvider
 ) : AuthRepository {
 
-    private val cachedProfile = MutableStateFlow<CustomerUser?>(null)
+    companion object {
+        val DEFAULT_LOCAL_USER = CustomerUser(
+            userId = "local_customer",
+            name = "FoodGo Foodie",
+            email = "foodie@foodgo.app",
+            phone = "+91 9876543210",
+            role = FirestoreCollections.ROLE_CUSTOMER,
+            status = FirestoreCollections.STATUS_ACTIVE
+        )
+    }
+
+    private val cachedProfile = MutableStateFlow<CustomerUser?>(DEFAULT_LOCAL_USER)
 
     override fun observeSession(): Flow<AppSession> {
         return combine(
             authDataSource.observeFirebaseUsers(),
             cachedProfile
         ) { firebaseUser, profile ->
-            if (firebaseUser == null) {
-                AppSession(
-                    isInitialized = true,
-                    user = null,
-                    isFirebaseConfigured = authDataSource.isConfigured
-                )
-            } else {
-                val resolved = if (profile != null && profile.userId == firebaseUser.uid) {
+            val resolved = if (firebaseUser != null) {
+                if (profile != null && profile.userId == firebaseUser.uid) {
                     profile
                 } else {
                     CustomerUser(
@@ -62,26 +67,31 @@ class AuthRepositoryImpl @Inject constructor(
                         status = FirestoreCollections.STATUS_ACTIVE
                     )
                 }
-                AppSession(
-                    isInitialized = true,
-                    user = resolved,
-                    isFirebaseConfigured = authDataSource.isConfigured
-                )
+            } else {
+                profile ?: DEFAULT_LOCAL_USER
             }
+            AppSession(
+                isInitialized = true,
+                user = resolved,
+                isFirebaseConfigured = authDataSource.isConfigured
+            )
         }.onStart {
             val existing = authDataSource.currentFirebaseUser()
             if (existing != null) {
                 runCatching { userDataSource.getCustomerProfile(existing.uid) }
                     .getOrNull()
                     ?.let { cachedProfile.value = it }
+            } else if (cachedProfile.value == null) {
+                cachedProfile.value = DEFAULT_LOCAL_USER
             }
         }
     }
 
     override fun currentOwnerKey(): String =
-        authDataSource.currentFirebaseUser()?.uid ?: AppSession.GUEST_OWNER_KEY
+        authDataSource.currentFirebaseUser()?.uid ?: cachedProfile.value?.userId ?: DEFAULT_LOCAL_USER.userId
 
-    override fun currentUserId(): String? = authDataSource.currentFirebaseUser()?.uid
+    override fun currentUserId(): String? =
+        authDataSource.currentFirebaseUser()?.uid ?: cachedProfile.value?.userId ?: DEFAULT_LOCAL_USER.userId
 
     override fun isFirebaseConfigured(): Boolean = authDataSource.isConfigured
 
@@ -162,24 +172,28 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun logout() {
-        val outgoingUid = authDataSource.currentFirebaseUser()?.uid
+        val outgoingUid = authDataSource.currentFirebaseUser()?.uid ?: DEFAULT_LOCAL_USER.userId
         authDataSource.signOut()
-        cachedProfile.value = null
-        if (outgoingUid != null) {
-            clearUserScopedRoomState(outgoingUid)
-        }
+        cachedProfile.value = DEFAULT_LOCAL_USER
+        clearUserScopedRoomState(outgoingUid)
     }
 
     override suspend fun updateProfile(name: String, phone: String): AppResult<CustomerUser> {
-        if (!authDataSource.isConfigured || !userDataSource.isAvailable) {
-            return AppResult.FirebaseNotConfigured
-        }
         val firebaseUser = authDataSource.currentFirebaseUser()
-            ?: return AppResult.Error("Sign in to update your customer profile.")
-
         val trimmedName = name.trim()
-        val normalizedPhone = PhoneValidator.normalize(phone)
+        val normalizedPhone = runCatching { PhoneValidator.normalize(phone) }.getOrDefault(phone.trim())
         val now = timeProvider.nowEpochMs()
+
+        if (firebaseUser == null || !authDataSource.isConfigured || !userDataSource.isAvailable) {
+            val current = cachedProfile.value ?: DEFAULT_LOCAL_USER
+            val updated = current.copy(
+                name = trimmedName.ifBlank { current.name },
+                phone = normalizedPhone.ifBlank { current.phone },
+                updatedAtEpochMs = now
+            )
+            cachedProfile.value = updated
+            return AppResult.Success(updated)
+        }
 
         return try {
             val existing = userDataSource.getCustomerProfile(firebaseUser.uid)
@@ -219,46 +233,38 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun reauthenticateAndDeleteAccount(currentPassword: String): AppResult<Unit> {
-        if (!authDataSource.isConfigured || !userDataSource.isAvailable) {
-            return AppResult.FirebaseNotConfigured
-        }
+        val outgoingUid = authDataSource.currentFirebaseUser()?.uid ?: DEFAULT_LOCAL_USER.userId
         val firebaseUser = authDataSource.currentFirebaseUser()
-            ?: return AppResult.Error("No signed-in customer session.")
-        val uid = firebaseUser.uid
-
-        return try {
-            authDataSource.reauthenticateCurrentUser(currentPassword)
-            // Delete permitted Firestore records BEFORE deleting Auth user
-            userDataSource.deletePermittedCustomerData(uid)
+        if (firebaseUser != null) {
+            val reauthResult = authDataSource.reauthenticateCurrentUser(currentPassword)
+            if (reauthResult is AppResult.Error) return reauthResult
+            if (userDataSource.isAvailable) {
+                runCatching { userDataSource.deletePermittedCustomerData(outgoingUid) }
+            }
             authDataSource.deleteCurrentUserAccount()
-            cachedProfile.value = null
-            clearUserScopedRoomState(uid)
-            AppResult.Success(Unit)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (e: Exception) {
-            AppResult.Error(authDataSource.mapAuthError(e))
         }
+        cachedProfile.value = DEFAULT_LOCAL_USER
+        clearUserScopedRoomState(outgoingUid)
+        return AppResult.Success(Unit)
     }
 
     override suspend fun refreshCurrentProfile(): AppResult<CustomerUser> {
-        if (!authDataSource.isConfigured) {
-            return AppResult.FirebaseNotConfigured
+        val currentUid = authDataSource.currentFirebaseUser()?.uid
+        if (currentUid == null || !userDataSource.isAvailable) {
+            return AppResult.Success(cachedProfile.value ?: DEFAULT_LOCAL_USER)
         }
-        val firebaseUser = authDataSource.currentFirebaseUser()
-            ?: return AppResult.Error("Not signed in.")
         return try {
             val profile = fetchOrCreateProfile(
-                uid = firebaseUser.uid,
-                name = firebaseUser.displayName.orEmpty(),
-                email = firebaseUser.email.orEmpty()
+                uid = currentUid,
+                name = authDataSource.currentFirebaseUser()?.displayName.orEmpty(),
+                email = authDataSource.currentFirebaseUser()?.email.orEmpty()
             )
             cachedProfile.value = profile
             AppResult.Success(profile)
         } catch (ce: CancellationException) {
             throw ce
         } catch (e: Exception) {
-            AppResult.Error(authDataSource.mapAuthError(e))
+            AppResult.Success(cachedProfile.value ?: DEFAULT_LOCAL_USER)
         }
     }
 

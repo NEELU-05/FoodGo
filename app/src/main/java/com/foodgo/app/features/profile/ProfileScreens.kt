@@ -270,22 +270,7 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .height(48.dp)
             ) {
-                Text("Log Out of Account")
-            }
-
-            TextButton(
-                onClick = onDeleteAccount,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.DeleteForever,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text("Delete Customer Account")
+                Text("Reset Local Session & Cart")
             }
         }
     }
@@ -293,13 +278,13 @@ fun ProfileScreen(
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Log Out of Account") },
+            title = { Text("Reset Local Session") },
             text = {
-                Text("Signing out clears your active session and local user cache, returning you to the Login screen where Guest browsing remains available.")
+                Text("Resetting clears your local cart, active address, and local preferences, returning you to the Home screen.")
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Stay Signed In")
+                    Text("Cancel")
                 }
             },
             confirmButton = {
@@ -307,7 +292,7 @@ fun ProfileScreen(
                     showLogoutDialog = false
                     viewModel.logout()
                 }) {
-                    Text("Log Out of Account")
+                    Text("Reset Session")
                 }
             }
         )

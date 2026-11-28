@@ -100,14 +100,8 @@ object ProtectedNavigator {
         isAuthenticated: Boolean,
         destination: ProtectedDestination
     ) {
-        if (isAuthenticated) {
-            navController.navigate(resolveRouteForDestination(destination)) {
-                launchSingleTop = true
-            }
-        } else {
-            navController.navigate(LoginRoute(pendingDestination = destination.name)) {
-                launchSingleTop = true
-            }
+        navController.navigate(resolveRouteForDestination(destination)) {
+            launchSingleTop = true
         }
     }
 
@@ -129,7 +123,7 @@ object ProtectedNavigator {
     }
 
     fun navigateOnLogoutOrDelete(navController: NavController) {
-        navController.navigate(LoginRoute(pendingDestination = null)) {
+        navController.navigate(MainShellRoute) {
             popUpTo(0) { inclusive = true }
             launchSingleTop = true
         }

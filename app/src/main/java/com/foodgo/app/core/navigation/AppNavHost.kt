@@ -187,13 +187,7 @@ fun FoodGoNavHost(
                     navController.navigate(CartRoute) { launchSingleTop = true }
                 },
                 onOpenNotifications = {
-                    if (isAuthenticated) {
-                        navController.navigate(NotificationsRoute) { launchSingleTop = true }
-                    } else {
-                        navController.navigate(LoginRoute(pendingDestination = null)) {
-                            launchSingleTop = true
-                        }
-                    }
+                    navController.navigate(NotificationsRoute) { launchSingleTop = true }
                 },
                 onProtectedNavigate = { dest ->
                     ProtectedNavigator.navigateProtected(
@@ -330,11 +324,7 @@ fun FoodGoNavHost(
                     navController.navigate(OffersRoute) { launchSingleTop = true }
                 },
                 onProceedToCheckout = {
-                    ProtectedNavigator.navigateProtected(
-                        navController = navController,
-                        isAuthenticated = isAuthenticated,
-                        destination = ProtectedDestination.CHECKOUT
-                    )
+                    navController.navigate(CheckoutRoute) { launchSingleTop = true }
                 }
             )
         }
