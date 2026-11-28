@@ -8,9 +8,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,11 +28,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeliveryDining
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.TwoWheeler
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -45,7 +42,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -74,9 +70,21 @@ fun DeliveryRouteRadarMap(
     riderName: String,
     modifier: Modifier = Modifier
 ) {
+    val isMoving = status == OrderStatus.PICKED_UP || status == OrderStatus.OUT_FOR_DELIVERY
+    val isDelivered = status == OrderStatus.DELIVERED
+    val isAtRestaurant = !isMoving && !isDelivered
+
+    // Target route progress: strictly 0f when at restaurant; advances along road only once picked up!
+    val effectiveTarget = when {
+        isDelivered -> 1.0f
+        status == OrderStatus.OUT_FOR_DELIVERY -> 0.88f
+        status == OrderStatus.PICKED_UP -> 0.50f
+        else -> 0.0f
+    }
+
     val animatedProgress by animateFloatAsState(
-        targetValue = targetProgress.coerceIn(0.05f, 1.0f),
-        animationSpec = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+        targetValue = effectiveTarget,
+        animationSpec = tween(durationMillis = 1600, easing = FastOutSlowInEasing),
         label = "RiderProgress"
     )
 
@@ -85,10 +93,21 @@ fun DeliveryRouteRadarMap(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1800, easing = LinearEasing),
+            animation = tween(1700, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "RadarWave"
+    )
+
+    // Gentle live driving motion along road curve when rider is in active transit
+    val driveVibe by infiniteTransition.animateFloat(
+        initialValue = -0.012f,
+        targetValue = 0.012f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1100, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "DriveVibe"
     )
 
     Card(
@@ -127,11 +146,10 @@ fun DeliveryRouteRadarMap(
                 drawLine(streetColor, Offset(0f, h * 0.82f), Offset(w, h * 0.82f), strokeWidth = 2.dp.toPx())
                 drawLine(streetColor, Offset(w * 0.30f, 0f), Offset(w * 0.30f, h), strokeWidth = 2.dp.toPx())
                 drawLine(streetColor, Offset(w * 0.72f, 0f), Offset(w * 0.72f, h), strokeWidth = 2.dp.toPx())
-                // Diagonal bypass road
                 drawLine(streetColor, Offset(0f, h * 0.1f), Offset(w * 0.9f, h), strokeWidth = 3.dp.toPx())
 
                 // 4. Delivery Route Bezier Points
-                val p0 = Offset(w * 0.16f, h * 0.75f) // Restaurant (Siliguri Hub)
+                val p0 = Offset(w * 0.16f, h * 0.75f) // Restaurant (Siliguri Commercial Hub)
                 val p1 = Offset(w * 0.38f, h * 0.24f) // Sevoke Rd Turn
                 val p2 = Offset(w * 0.64f, h * 0.84f) // Panitanki Crossing
                 val p3 = Offset(w * 0.86f, h * 0.30f) // Customer Destination
@@ -160,48 +178,81 @@ fun DeliveryRouteRadarMap(
                     )
                 )
 
-                // Traveled Route Glow Line (Animated up to progress)
+                // Traveled Route Glow Line: Only draws when moving or delivered!
                 val pathMeasure = PathMeasure()
                 pathMeasure.setPath(routePath, false)
                 val totalLength = pathMeasure.length
-                val traveledLength = totalLength * animatedProgress
 
-                val activeSubPath = Path()
-                pathMeasure.getSegment(0f, traveledLength, activeSubPath, true)
+                val currentT = when {
+                    isDelivered -> 1.0f
+                    isMoving -> (animatedProgress + driveVibe).coerceIn(0.04f, 0.96f)
+                    else -> 0.0f
+                }
 
-                drawPath(
-                    path = activeSubPath,
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(CrimsonPrimary, SaffronSecondary, VegEmerald),
-                        startX = 0f,
-                        endX = w
-                    ),
-                    style = Stroke(
-                        width = 6.dp.toPx(),
-                        cap = StrokeCap.Round
+                if (currentT > 0.01f) {
+                    val traveledLength = totalLength * currentT
+                    val activeSubPath = Path()
+                    pathMeasure.getSegment(0f, traveledLength, activeSubPath, true)
+
+                    drawPath(
+                        path = activeSubPath,
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(CrimsonPrimary, SaffronSecondary, VegEmerald),
+                            startX = 0f,
+                            endX = w
+                        ),
+                        style = Stroke(
+                            width = 6.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
                     )
-                )
+                }
 
-                // Calculate Current Rider Coordinate
-                val t = animatedProgress
-                val invT = 1f - t
+                // Calculate Current Rider Coordinate along Bezier
+                val invT = 1f - currentT
                 val riderX = invT * invT * invT * p0.x +
-                    3f * invT * invT * t * p1.x +
-                    3f * invT * t * t * p2.x +
-                    t * t * t * p3.x
+                    3f * invT * invT * currentT * p1.x +
+                    3f * invT * currentT * currentT * p2.x +
+                    currentT * currentT * currentT * p3.x
                 val riderY = invT * invT * invT * p0.y +
-                    3f * invT * invT * t * p1.y +
-                    3f * invT * t * t * p2.y +
-                    t * t * t * p3.y
+                    3f * invT * invT * currentT * p1.y +
+                    3f * invT * currentT * currentT * p2.y +
+                    currentT * currentT * currentT * p3.y
                 val riderPos = Offset(riderX, riderY)
 
-                // 5. Radar Pulse Waves radiating from Rider
-                if (status != OrderStatus.DELIVERED && status != OrderStatus.CANCELLED) {
-                    val maxRadius = 32.dp.toPx()
+                // Derivative for Heading Angle
+                val dx = 3f * invT * invT * (p1.x - p0.x) +
+                    6f * invT * currentT * (p2.x - p1.x) +
+                    3f * currentT * currentT * (p3.x - p2.x)
+                val dy = 3f * invT * invT * (p1.y - p0.y) +
+                    6f * invT * currentT * (p2.y - p1.y) +
+                    3f * currentT * currentT * (p3.y - p2.y)
+                val headingAngle = Math.toDegrees(Math.atan2(dy.toDouble(), dx.toDouble())).toFloat()
+
+                // Headlight beam projecting forward when rider is actively moving
+                if (isMoving) {
+                    val beamLength = 28.dp.toPx()
+                    val rad = Math.toRadians(headingAngle.toDouble())
+                    val beamEnd = Offset(
+                        riderPos.x + beamLength * Math.cos(rad).toFloat(),
+                        riderPos.y + beamLength * Math.sin(rad).toFloat()
+                    )
+                    drawLine(
+                        color = Color(0x66FEF08A),
+                        start = riderPos,
+                        end = beamEnd,
+                        strokeWidth = 8.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+
+                // Radar Pulse Waves radiating from Rider
+                if (!isDelivered && status != OrderStatus.CANCELLED) {
+                    val maxRadius = if (isMoving) 34.dp.toPx() else 20.dp.toPx()
                     val pulseRadius = 14.dp.toPx() + (pulseWave * maxRadius)
-                    val pulseAlpha = (1f - pulseWave) * 0.6f
+                    val pulseAlpha = (1f - pulseWave) * (if (isMoving) 0.7f else 0.4f)
                     drawCircle(
-                        color = VegEmerald.copy(alpha = pulseAlpha),
+                        color = if (isMoving) VegEmerald.copy(alpha = pulseAlpha) else SaffronSecondary.copy(alpha = pulseAlpha),
                         radius = pulseRadius,
                         center = riderPos,
                         style = Stroke(width = 2.dp.toPx())
@@ -219,9 +270,9 @@ fun DeliveryRouteRadarMap(
                 drawCircle(color = Color.White, radius = 4.dp.toPx(), center = p3)
 
                 // 8. Rider Node Marker at riderPos
-                drawCircle(color = VegEmerald, radius = 14.dp.toPx(), center = riderPos)
+                drawCircle(color = if (isMoving) VegEmerald else SaffronSecondary, radius = 14.dp.toPx(), center = riderPos)
                 drawCircle(color = Color(0xFF0F172A), radius = 11.dp.toPx(), center = riderPos)
-                drawCircle(color = VegEmerald, radius = 5.dp.toPx(), center = riderPos)
+                drawCircle(color = if (isMoving) Color(0xFFFBBF24) else Color.White, radius = 5.dp.toPx(), center = riderPos)
             }
 
             // Top-Left Floating Info Chip: ETA & Distance
@@ -231,7 +282,7 @@ fun DeliveryRouteRadarMap(
                     .padding(12.dp),
                 shape = RoundedCornerShape(12.dp),
                 color = Color(0xE60D131F),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x33FFFFFF))
+                border = BorderStroke(1.dp, Color(0x33FFFFFF))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -239,13 +290,13 @@ fun DeliveryRouteRadarMap(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        imageVector = if (status == OrderStatus.DELIVERED) Icons.Default.CheckCircle else Icons.Default.Timer,
+                        imageVector = if (isDelivered) Icons.Default.CheckCircle else Icons.Default.Timer,
                         contentDescription = null,
-                        tint = if (status == OrderStatus.DELIVERED) VegEmerald else SaffronSecondary,
+                        tint = if (isDelivered) VegEmerald else SaffronSecondary,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = if (status == OrderStatus.DELIVERED) {
+                        text = if (isDelivered) {
                             "Delivered safely"
                         } else {
                             "$etaMinutes mins • $distanceText"
@@ -263,7 +314,7 @@ fun DeliveryRouteRadarMap(
                     .padding(12.dp),
                 shape = RoundedCornerShape(12.dp),
                 color = Color(0xE60D131F),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x33FFFFFF))
+                border = BorderStroke(1.dp, Color(0x33FFFFFF))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
@@ -274,10 +325,20 @@ fun DeliveryRouteRadarMap(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(if (status == OrderStatus.DELIVERED) VegEmerald else Color(0xFFEF4444))
+                            .background(
+                                when {
+                                    isDelivered -> VegEmerald
+                                    isMoving -> Color(0xFF22C55E)
+                                    else -> SaffronSecondary
+                                }
+                            )
                     )
                     Text(
-                        text = if (status == OrderStatus.DELIVERED) "COMPLETED" else "LIVE GPS RADAR",
+                        text = when {
+                            isDelivered -> "DELIVERED"
+                            isMoving -> "RIDER ON ROAD"
+                            else -> "KITCHEN PREP"
+                        },
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold
@@ -316,7 +377,7 @@ fun DeliveryRouteRadarMap(
                 }
             }
 
-            // Customer Destination Tag Pill (Top Right below header near P3)
+            // Customer Destination Tag Pill (Top Right near P3)
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -343,7 +404,7 @@ fun DeliveryRouteRadarMap(
                 }
             }
 
-            // Bottom Floating Bar: Rider Live Action Status
+            // Bottom Floating Bar: Live Action Status
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -351,7 +412,7 @@ fun DeliveryRouteRadarMap(
                     .padding(8.dp),
                 shape = RoundedCornerShape(12.dp),
                 color = Color(0xEE1E293B),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0x22FFFFFF))
+                border = BorderStroke(1.dp, Color(0x22FFFFFF))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -370,13 +431,13 @@ fun DeliveryRouteRadarMap(
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = when (status) {
-                                    OrderStatus.OUT_FOR_DELIVERY -> Icons.Default.DeliveryDining
-                                    OrderStatus.DELIVERED -> Icons.Default.CheckCircle
+                                imageVector = when {
+                                    isDelivered -> Icons.Default.CheckCircle
+                                    status == OrderStatus.OUT_FOR_DELIVERY -> Icons.Default.DeliveryDining
                                     else -> Icons.Default.TwoWheeler
                                 },
                                 contentDescription = null,
-                                tint = VegEmerald,
+                                tint = if (isMoving || isDelivered) VegEmerald else SaffronSecondary,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -385,10 +446,10 @@ fun DeliveryRouteRadarMap(
                                 text = when (status) {
                                     OrderStatus.ORDER_PLACED -> "Order confirmed with $restaurantName"
                                     OrderStatus.RESTAURANT_ACCEPTED -> "Kitchen confirmed & starting prep"
-                                    OrderStatus.PREPARING -> "Chef is cooking fresh in Siliguri"
-                                    OrderStatus.READY_FOR_PICKUP -> "Food packed • Rider at restaurant"
-                                    OrderStatus.PICKED_UP -> "$riderName picked up parcel"
-                                    OrderStatus.OUT_FOR_DELIVERY -> "$riderName is 5 mins away • Sevoke Rd"
+                                    OrderStatus.PREPARING -> "Chef cooking fresh • Rider at restaurant"
+                                    OrderStatus.READY_FOR_PICKUP -> "Food packed • Rider picking up order"
+                                    OrderStatus.PICKED_UP -> "🛵 $riderName picked up parcel • On the road!"
+                                    OrderStatus.OUT_FOR_DELIVERY -> "🛵 $riderName is 4 mins away • Approaching your door"
                                     OrderStatus.DELIVERED -> "Delivered safely at your door"
                                     else -> "Order processing"
                                 },
@@ -398,7 +459,7 @@ fun DeliveryRouteRadarMap(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = "Siliguri Express Delivery Route",
+                                text = if (isMoving) "Rider navigating Siliguri delivery route" else "Rider waiting at restaurant in Siliguri",
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                 color = Color(0xFF94A3B8)
                             )
@@ -408,13 +469,18 @@ fun DeliveryRouteRadarMap(
                     // Progress percentage badge
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = VegEmerald.copy(alpha = 0.2f)
+                        color = (if (isMoving || isDelivered) VegEmerald else SaffronSecondary).copy(alpha = 0.2f)
                     ) {
                         Text(
-                            text = "${(animatedProgress * 100).toInt()}%",
+                            text = when {
+                                isDelivered -> "100%"
+                                status == OrderStatus.OUT_FOR_DELIVERY -> "88%"
+                                status == OrderStatus.PICKED_UP -> "50%"
+                                else -> "Waiting"
+                            },
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.ExtraBold,
-                                color = VegEmerald
+                                color = if (isMoving || isDelivered) VegEmerald else SaffronSecondary
                             ),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )

@@ -36,6 +36,15 @@ class DemoOrderLifecycleSimulator @Inject constructor(
         }
     }
 
+    fun restart(orderId: String) {
+        synchronized(activeJobs) {
+            activeJobs[orderId]?.cancel()
+            activeJobs[orderId] = scope.launch {
+                runLoop(orderId)
+            }
+        }
+    }
+
     suspend fun advanceStepImmediately(orderId: String): AppResult<OrderStatus> {
         val currentOrder = orderRepository.getOrder(orderId)
             ?: return AppResult.Error("Order not found.")

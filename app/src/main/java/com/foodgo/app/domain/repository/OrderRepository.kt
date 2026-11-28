@@ -42,5 +42,6 @@ interface OrderRepository {
     suspend fun placeOrder(request: PlaceOrderRequest): AppResult<PlacedOrderOutcome>
     suspend fun syncOrdersFromRemote(customerId: String): AppResult<Unit>
     suspend fun advanceOrderBySimulator(orderId: String, nextStepDelayMs: Long?): AppResult<OrderStatus>
+    suspend fun resetOrderForSimulation(orderId: String): AppResult<OrderStatus>
     suspend fun cancelOrder(orderId: String, reason: String): AppResult<Unit>
 }

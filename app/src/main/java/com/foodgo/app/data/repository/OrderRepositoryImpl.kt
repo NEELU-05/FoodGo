@@ -204,6 +204,41 @@ class OrderRepositoryImpl @Inject constructor(
         return AppResult.Success(nextStatus)
     }
 
+    override suspend fun resetOrderForSimulation(orderId: String): AppResult<OrderStatus> {
+        val currentOrder = orderDao.getOrderById(orderId)
+            ?: return AppResult.Error("Order not found.")
+        val now = timeProvider.nowEpochMs()
+        val initialPaymentStatus = if (currentOrder.paymentMethod == PaymentMethod.COD.name) {
+            PaymentStatus.PENDING
+        } else {
+            runCatching { PaymentStatus.valueOf(currentOrder.paymentStatus) }.getOrDefault(PaymentStatus.DEMO_PAID)
+        }
+
+        if (remoteDataSource.isAvailable) {
+            runCatching {
+                remoteDataSource.updateOrderStatus(
+                    orderId = orderId,
+                    newStatus = OrderStatus.ORDER_PLACED,
+                    newPaymentStatus = initialPaymentStatus,
+                    paymentMethod = currentOrder.paymentMethod,
+                    updatedAtEpochMs = now,
+                    nextTransitionAtEpochMs = now + 10_000L,
+                    cancellationReason = null
+                )
+            }
+        }
+
+        orderDao.updateOrderProgress(
+            orderId = orderId,
+            status = OrderStatus.ORDER_PLACED.wireValue,
+            paymentStatus = initialPaymentStatus.name,
+            updatedAt = now,
+            nextTransitionAt = now + 10_000L,
+            cancellationReason = null
+        )
+        return AppResult.Success(OrderStatus.ORDER_PLACED)
+    }
+
     override suspend fun cancelOrder(orderId: String, reason: String): AppResult<Unit> {
         val currentOrder = orderDao.getOrderById(orderId)
             ?: return AppResult.Error("Order not found.")

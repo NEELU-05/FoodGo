@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SoupKitchen
 import androidx.compose.material.icons.filled.Storefront
@@ -43,6 +44,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -143,6 +145,23 @@ fun OrderTrackingScreen(
                     }
                 },
                 actions = {
+                    FilledTonalButton(
+                        onClick = viewModel::hotReloadSimulation,
+                        enabled = !state.isBusy,
+                        shape = RoundedCornerShape(10.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RestartAlt,
+                            contentDescription = "Hot Reload",
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Hot Reload",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
                     if (state.status != null && !OrderStateMachine.isTerminal(state.status!!)) {
                         IconButton(
                             onClick = viewModel::advanceDemoStepNow,
@@ -150,13 +169,13 @@ fun OrderTrackingScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Refresh,
-                                contentDescription = "Refresh Live Status",
+                                contentDescription = "Advance Next Step",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
                     TextButton(onClick = { onOpenOrderDetails(orderId) }) {
-                        Text("Bill & Details", fontWeight = FontWeight.SemiBold)
+                        Text("Details", fontWeight = FontWeight.SemiBold)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -201,6 +220,46 @@ fun OrderTrackingScreen(
                 etaMinutes = state.etaMinutes,
                 riderName = state.riderName
             )
+
+            // Hot Reload & Quick Simulation Bar
+            Card(
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Live Simulation",
+                        style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = viewModel::hotReloadSimulation,
+                            enabled = !state.isBusy,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Icon(Icons.Default.RestartAlt, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("⚡ Hot Reload", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        if (currentStatus != null && !OrderStateMachine.isTerminal(currentStatus)) {
+                            TextButton(
+                                onClick = viewModel::advanceDemoStepNow,
+                                enabled = !state.isBusy,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text("⏩ Next Step", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SaffronSecondary)
+                            }
+                        }
+                    }
+                }
+            }
 
             // 2. DELIVERY HERO PARTNER CARD (when not cancelled)
             if (!isTerminalError) {

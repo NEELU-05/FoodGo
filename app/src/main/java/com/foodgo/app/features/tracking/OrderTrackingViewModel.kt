@@ -78,14 +78,14 @@ class OrderTrackingViewModel @Inject constructor(
         )
 
         val progress = when (status) {
-            OrderStatus.ORDER_PLACED -> 0.08f
-            OrderStatus.RESTAURANT_ACCEPTED -> 0.20f
-            OrderStatus.PREPARING -> 0.38f
-            OrderStatus.READY_FOR_PICKUP -> 0.55f
-            OrderStatus.PICKED_UP -> 0.72f
-            OrderStatus.OUT_FOR_DELIVERY -> 0.90f
+            OrderStatus.ORDER_PLACED,
+            OrderStatus.RESTAURANT_ACCEPTED,
+            OrderStatus.PREPARING,
+            OrderStatus.READY_FOR_PICKUP -> 0.0f
+            OrderStatus.PICKED_UP -> 0.50f
+            OrderStatus.OUT_FOR_DELIVERY -> 0.88f
             OrderStatus.DELIVERED -> 1.0f
-            else -> 0.05f
+            else -> 0.0f
         }
         val distance = when (status) {
             OrderStatus.ORDER_PLACED, OrderStatus.RESTAURANT_ACCEPTED -> "3.5 km"
@@ -160,6 +160,24 @@ class OrderTrackingViewModel @Inject constructor(
             _message.value = null
             when (val res = simulator.advanceStepImmediately(id)) {
                 is AppResult.Success -> _message.value = "Live status updated: ${res.data.wireValue}."
+                is AppResult.Error -> _message.value = res.message
+                AppResult.FirebaseNotConfigured -> Unit
+            }
+            _isBusy.value = false
+        }
+    }
+
+    fun hotReloadSimulation() {
+        val id = _orderId.value ?: return
+        if (_isBusy.value) return
+        viewModelScope.launch {
+            _isBusy.value = true
+            _message.value = null
+            when (val res = orderRepository.resetOrderForSimulation(id)) {
+                is AppResult.Success -> {
+                    simulator.restart(id)
+                    _message.value = "⚡ Hot Reloaded: Order reset to Order Placed!"
+                }
                 is AppResult.Error -> _message.value = res.message
                 AppResult.FirebaseNotConfigured -> Unit
             }
