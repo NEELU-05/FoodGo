@@ -33,7 +33,15 @@ data class OrderTrackingUiState(
     val canCancel: Boolean = false,
     val reviewEligibility: ReviewEligibility = ReviewEligibility(false),
     val isBusy: Boolean = false,
-    val actionMessage: String? = null
+    val actionMessage: String? = null,
+    val targetProgress: Float = 0.05f,
+    val distanceText: String = "3.5 km",
+    val etaMinutes: Int = 30,
+    val riderName: String = "Rahul Verma",
+    val riderVehicle: String = "Hero Electric Optima (WB 74 AB 3921)",
+    val riderPhone: String = "+91 98765 43210",
+    val riderRating: String = "4.9 ★",
+    val deliveryOtp: String = "4821"
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -68,6 +76,50 @@ class OrderTrackingViewModel @Inject constructor(
             to = OrderStatus.CANCELLED,
             actor = ActorRole.CUSTOMER
         )
+
+        val progress = when (status) {
+            OrderStatus.ORDER_PLACED -> 0.08f
+            OrderStatus.RESTAURANT_ACCEPTED -> 0.20f
+            OrderStatus.PREPARING -> 0.38f
+            OrderStatus.READY_FOR_PICKUP -> 0.55f
+            OrderStatus.PICKED_UP -> 0.72f
+            OrderStatus.OUT_FOR_DELIVERY -> 0.90f
+            OrderStatus.DELIVERED -> 1.0f
+            else -> 0.05f
+        }
+        val distance = when (status) {
+            OrderStatus.ORDER_PLACED, OrderStatus.RESTAURANT_ACCEPTED -> "3.5 km"
+            OrderStatus.PREPARING -> "3.1 km"
+            OrderStatus.READY_FOR_PICKUP -> "2.4 km"
+            OrderStatus.PICKED_UP -> "1.8 km"
+            OrderStatus.OUT_FOR_DELIVERY -> "650 m"
+            OrderStatus.DELIVERED -> "Arrived"
+            else -> "--"
+        }
+        val eta = when (status) {
+            OrderStatus.ORDER_PLACED -> 32
+            OrderStatus.RESTAURANT_ACCEPTED -> 28
+            OrderStatus.PREPARING -> 20
+            OrderStatus.READY_FOR_PICKUP -> 15
+            OrderStatus.PICKED_UP -> 10
+            OrderStatus.OUT_FOR_DELIVERY -> 4
+            OrderStatus.DELIVERED -> 0
+            else -> 0
+        }
+
+        val orderKey = order?.orderId ?: "FoodGoSiliguri"
+        val hash = kotlin.math.abs(orderKey.hashCode())
+        val riderNames = listOf("Rahul Verma", "Bikram Das", "Amit Roy", "Subhash Paul", "Karan Chettri")
+        val riderVehicles = listOf(
+            "Hero Electric Optima (WB 74 AB 3921)",
+            "Honda Activa 6G (WB 74 K 8219)",
+            "TVS Jupiter (WB 74 M 1024)",
+            "Bajaj Chetak EV (WB 74 E 5512)"
+        )
+        val selectedRider = riderNames[hash % riderNames.size]
+        val selectedVehicle = riderVehicles[(hash / riderNames.size) % riderVehicles.size]
+        val otpCode = String.format("%04d", (hash % 9000) + 1000)
+
         OrderTrackingUiState(
             order = order,
             items = items,
@@ -76,7 +128,15 @@ class OrderTrackingViewModel @Inject constructor(
             canCancel = canCancel,
             reviewEligibility = checkReviewEligibility(order),
             isBusy = busy,
-            actionMessage = msg
+            actionMessage = msg,
+            targetProgress = progress,
+            distanceText = distance,
+            etaMinutes = eta,
+            riderName = selectedRider,
+            riderVehicle = selectedVehicle,
+            riderPhone = "+91 98765 43210",
+            riderRating = "4.9 ★",
+            deliveryOtp = otpCode
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OrderTrackingUiState())
 

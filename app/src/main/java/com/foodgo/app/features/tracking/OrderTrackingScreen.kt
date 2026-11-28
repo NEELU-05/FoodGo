@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,14 +19,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.SoupKitchen
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.TakeoutDining
+import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,6 +52,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -51,20 +63,26 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.foodgo.app.core.domain.CurrencyFormatter
 import com.foodgo.app.core.domain.OrderStateMachine
 import com.foodgo.app.core.domain.OrderStatus
+import com.foodgo.app.core.ui.theme.CrimsonPrimary
 import com.foodgo.app.core.ui.theme.SaffronContainer
 import com.foodgo.app.core.ui.theme.SaffronSecondary
 import com.foodgo.app.core.ui.theme.VegContainer
 import com.foodgo.app.core.ui.theme.VegEmerald
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +95,7 @@ fun OrderTrackingScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var showCancelDialog by remember { mutableStateOf(false) }
     var cancelReason by remember { mutableStateOf("Changed my mind") }
 
@@ -105,11 +124,11 @@ fun OrderTrackingScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Track Order",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                            text = "Live Order Radar",
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
-                            text = "#$orderId",
+                            text = "Order #$orderId",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -125,7 +144,7 @@ fun OrderTrackingScreen(
                 },
                 actions = {
                     TextButton(onClick = { onOpenOrderDetails(orderId) }) {
-                        Text("Details")
+                        Text("Bill & Details", fontWeight = FontWeight.SemiBold)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -158,59 +177,190 @@ fun OrderTrackingScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = SaffronContainer.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+            // 1. VISUAL ROUTE MAP & RIDER ANIMATION CANVAS
+            DeliveryRouteRadarMap(
+                restaurantName = order.restaurantName,
+                deliveryAddressSummary = order.deliveryAddressSummary,
+                status = currentStatus,
+                targetProgress = state.targetProgress,
+                distanceText = state.distanceText,
+                etaMinutes = state.etaMinutes,
+                riderName = state.riderName
+            )
+
+            // 2. DELIVERY HERO PARTNER CARD (when not cancelled)
+            if (!isTerminalError) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
-                    Icon(Icons.Default.Info, contentDescription = null, tint = SaffronSecondary)
-                    Text(
-                        text = "Simulated Demo Order Tracking: advances every ~10 seconds on-device and syncs to Firestore.",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .background(SaffronContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.TwoWheeler,
+                                        contentDescription = null,
+                                        tint = SaffronSecondary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                                Column {
+                                    Text(
+                                        text = state.riderName,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                    Text(
+                                        text = "${state.riderRating} • ${state.riderVehicle}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            // Call Driver Action
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("Dialing ${state.riderName} (${state.riderPhone})...")
+                                    }
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, SaffronSecondary),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Call,
+                                    contentDescription = null,
+                                    tint = SaffronSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Call", color = SaffronSecondary, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Security,
+                                    contentDescription = null,
+                                    tint = VegEmerald,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = "Vaccinated & Sanitized",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = VegEmerald,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant
+                            ) {
+                                Text(
+                                    text = "Delivery OTP: ${state.deliveryOtp}",
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.sp
+                                    ),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
+            // 3. ORDER STATUS HERO SUMMARY CARD
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = order.restaurantName,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                    Text(
-                        text = "Status: ${order.status}",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (isTerminalError) MaterialTheme.colorScheme.error else VegEmerald
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = order.restaurantName,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (isTerminalError) {
+                                MaterialTheme.colorScheme.errorContainer
+                            } else {
+                                VegContainer
+                            }
+                        ) {
+                            Text(
+                                text = order.status,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isTerminalError) MaterialTheme.colorScheme.error else VegEmerald
+                                ),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
                     Text(
                         text = "Deliver to: ${order.deliveryAddressSummary}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
                     Text(
                         text = "Total: ${CurrencyFormatter.formatPaise(order.totalPaise)} • ${order.paymentMethod} (${order.paymentStatus})",
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }
             }
 
+            // 4. TERMINAL ERROR OR 7-STEP PROGRESSION
             if (isTerminalError) {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+                        containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
                     ),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -230,55 +380,69 @@ fun OrderTrackingScreen(
             } else {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Text(
-                            text = "Live Progression (7 Steps)",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Live Order Progression (7 Steps)",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                text = "Auto-Sync",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
                         state.steps.forEachIndexed { idx, step ->
+                            val stepIcon = resolveStepIcon(step.status)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(28.dp)
+                                        .size(32.dp)
                                         .clip(CircleShape)
                                         .background(
                                             when {
                                                 step.isCompleted -> VegEmerald
+                                                step.isCurrent -> SaffronSecondary
                                                 else -> MaterialTheme.colorScheme.surfaceVariant
                                             }
                                         ),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    if (step.isCompleted) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.surface,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    } else {
-                                        Text(
-                                            text = "${idx + 1}",
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                    }
+                                    Icon(
+                                        imageVector = if (step.isCompleted) Icons.Default.Check else stepIcon,
+                                        contentDescription = null,
+                                        tint = if (step.isCompleted || step.isCurrent) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
-                                Spacer(modifier = Modifier.width(12.dp))
+                                Spacer(modifier = Modifier.width(14.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = step.title,
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = if (step.isCurrent) FontWeight.Bold else FontWeight.Medium
                                         ),
-                                        color = if (step.isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        color = if (step.isCurrent) {
+                                            SaffronSecondary
+                                        } else if (step.isCompleted) {
+                                            MaterialTheme.colorScheme.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
                                     )
                                     Text(
                                         text = step.subtitle,
@@ -292,15 +456,21 @@ fun OrderTrackingScreen(
                 }
             }
 
+            // 5. INTERACTIVE SIMULATION & CONTROLS
             if (currentStatus != null && !OrderStateMachine.isTerminal(currentStatus)) {
                 Button(
                     onClick = viewModel::advanceDemoStepNow,
                     enabled = !state.isBusy,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = SaffronSecondary),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.FastForward, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Advance Next Demo Step Now")
+                    Text(
+                        text = if (state.isBusy) "Advancing Simulator..." else "Fast-Forward Next Demo Step",
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
 
@@ -308,12 +478,13 @@ fun OrderTrackingScreen(
                 OutlinedButton(
                     onClick = { showCancelDialog = true },
                     enabled = !state.isBusy,
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.Cancel, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Cancel Order")
+                    Text("Cancel Order", fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -322,45 +493,59 @@ fun OrderTrackingScreen(
                     onClick = {
                         onWriteReview(order.orderId, order.restaurantId, order.restaurantName)
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = VegEmerald),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.RateReview, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Rate & Review ${order.restaurantName}")
+                    Text("Rate & Review ${order.restaurantName}", fontWeight = FontWeight.Bold)
                 }
             } else if (order.hasReview) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = VegContainer.copy(alpha = 0.4f)),
+                    colors = CardDefaults.cardColors(containerColor = VegContainer.copy(alpha = 0.5f)),
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "Thank you for reviewing ${order.restaurantName}!",
+                        text = "Thank you for reviewing ${order.restaurantName}! Your rating helps the Siliguri food community.",
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(14.dp)
                     )
                 }
             }
 
+            // 6. ORDERED ITEMS SUMMARY LIST
             if (state.items.isNotEmpty()) {
-                HorizontalDivider()
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                 Text(
                     text = "Ordered Items (${state.items.size})",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                 )
-                state.items.forEach { item ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "${item.quantity}x ${item.foodNameSnapshot}",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text(
-                            text = CurrencyFormatter.formatPaise(item.lineTotalPaise),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
-                        )
+                        state.items.forEach { item ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${item.quantity}x ${item.foodNameSnapshot}",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                                Text(
+                                    text = CurrencyFormatter.formatPaise(item.lineTotalPaise),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -390,7 +575,7 @@ fun OrderTrackingScreen(
                         viewModel.cancelOrder(cancelReason.ifBlank { "Customer requested cancellation" })
                     }
                 ) {
-                    Text("Confirm Cancel", color = MaterialTheme.colorScheme.error)
+                    Text("Confirm Cancel", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -399,5 +584,18 @@ fun OrderTrackingScreen(
                 }
             }
         )
+    }
+}
+
+private fun resolveStepIcon(status: OrderStatus): ImageVector {
+    return when (status) {
+        OrderStatus.ORDER_PLACED -> Icons.AutoMirrored.Filled.ReceiptLong
+        OrderStatus.RESTAURANT_ACCEPTED -> Icons.Default.Storefront
+        OrderStatus.PREPARING -> Icons.Default.SoupKitchen
+        OrderStatus.READY_FOR_PICKUP -> Icons.Default.Inventory2
+        OrderStatus.PICKED_UP -> Icons.Default.TakeoutDining
+        OrderStatus.OUT_FOR_DELIVERY -> Icons.Default.TwoWheeler
+        OrderStatus.DELIVERED -> Icons.Default.CheckCircle
+        else -> Icons.Default.Check
     }
 }
